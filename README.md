@@ -54,7 +54,8 @@ in denen alle Flächen offen sind). Kein Framework, nur Python-Standardbibliothe
 - `web/src/hielos.js` – Logik, Gegenstück zu HielosKit. **Bei Änderungen an HielosKit nachziehen.**
 - `web/src/ui.js`, `style.css`, `index.html` – Oberfläche; `impressum.html`, `datenschutz.html` – Rechtliches
 - `web/site.json` – Adresse der Seite und Angaben fürs Impressum
-- `PRIVACY.md` wird beim Bauen zu `datenschutz/` – die Datenschutz-Adresse im App Store (https://eisgude.de/datenschutz/)
+- `PRIVACY.md` und `SUPPORT.md` werden beim Bauen zu `datenschutz/` und `hilfe/` – die Datenschutz- und
+  Support-Adresse im App Store (https://eisgude.de/datenschutz/, https://eisgude.de/hilfe/)
 - `web/static/` – Schrift (Nunito, OFL), Icons (aus dem App-Icon), Vorschaubild `og.png` (`web/tools/og.html`)
 
 ```sh

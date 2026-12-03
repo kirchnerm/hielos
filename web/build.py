@@ -7,7 +7,7 @@
 Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
   Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
-  datenschutz/index.html   Datenschutzerklärung der iPhone-App (aus PRIVACY.md), Adresse für den App Store
+  datenschutz/, hilfe/   Datenschutz und Hilfe der iPhone-App (aus PRIVACY.md, SUPPORT.md), Adressen im App Store
   fonts/, icons/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
@@ -96,40 +96,49 @@ def legal(site, strict):
     return fill(read(SRC, 'impressum.html'), values), fill(read(SRC, 'datenschutz.html'), values)
 
 
-# --- Datenschutzerklärung der App als eigene Seite (aus PRIVACY.md) --------------------------
+# --- Datenschutz und Hilfe der App als eigene Seiten (aus PRIVACY.md und SUPPORT.md) ----------
+# Die Adressen stehen im App-Store-Eintrag; die Markdown-Dateien bleiben die einzige Quelle.
+MD_PAGES = {'PRIVACY.md': 'datenschutz', 'SUPPORT.md': 'hilfe'}
+
 
 def inline_md(text):
     text = html.escape(text, quote=False)
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
+    text = re.sub(r'(?<![\w*])\*(?!\s)(.+?)\*', r'<em>\1</em>', text)
     text = re.sub(r'`(.+?)`', r'<code>\1</code>', text)
+    for name, slug in MD_PAGES.items():
+        text = text.replace('](%s)' % name, '](../%s/)' % slug)
+    text = re.sub(r'\[(.+?)\]\((\.\./[\w-]+/)\)', r'<a href="\2">\1</a>', text)
     return re.sub(r'\[(.+?)\]\((https?://[^)\s]+)\)', r'<a href="\2" rel="noopener">\1</a>', text)
 
 
 def markdown(md):
-    """Genug Markdown für PRIVACY.md: Überschriften, Absätze, fett, Code, Links, Umbruch per Backslash."""
+    """Genug Markdown für PRIVACY.md und SUPPORT.md: Überschriften, Absätze, Listen, fett, kursiv, Code,
+    Links, Umbruch per Backslash am Zeilenende (wie bei GitHub)."""
     out = []
     for block in re.split(r'\n\s*\n', md.strip()):
         lines = block.strip().split('\n')
         m = re.match(r'(#{1,3}) (.*)', lines[0])
         if m and len(lines) == 1:
             out.append('<h%d>%s</h%d>' % (len(m.group(1)), inline_md(m.group(2)), len(m.group(1))))
+        elif all(line.startswith('- ') for line in lines):
+            out.append('<ul>%s</ul>' % ''.join('<li>%s</li>' % inline_md(line[2:].strip()) for line in lines))
         else:
-            # Zeilen fließen zusammen; ein Backslash am Zeilenende bricht um (wie bei GitHub).
             text = ' '.join(inline_md(line.strip()) for line in lines)
             out.append('<p>%s</p>' % text.replace('\\ ', '<br>'))
     return '\n'.join(out)
 
 
-def app_privacy(site):
-    body = markdown(read(APP, 'PRIVACY.md'))
-    title = re.search(r'<h1>(.*?)</h1>', body).group(1)
+def md_page(site, source, slug):
+    body = markdown(read(APP, source))
+    title = re.sub(r'<.*?>', '', re.search(r'<h1>(.*?)</h1>', body).group(1))
     return ('''<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
-<link rel="canonical" href="%sdatenschutz/">
+<link rel="canonical" href="%s%s/">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <style>
@@ -155,7 +164,7 @@ code { font-size: .9em; }
 </main>
 </body>
 </html>
-''' % (title, html.escape(site['baseUrl']), body))
+''' % (title, html.escape(site['baseUrl']), slug, body))
 
 
 # --- Alle Zeiten als Text: für Suchmaschinen, Vorleser und Browser ohne JavaScript ----------
@@ -316,7 +325,8 @@ def main():
           page('standalone', raw, site, impressum, datenschutz,
                'data:font/woff2;base64,' + base64.b64encode(font).decode()))
 
-    write(os.path.join(out, 'datenschutz', 'index.html'), app_privacy(site))
+    for source, slug in MD_PAGES.items():
+        write(os.path.join(out, slug, 'index.html'), md_page(site, source, slug))
 
     for folder in ('fonts', 'icons'):
         shutil.copytree(os.path.join(STATIC, folder), os.path.join(out, folder), dirs_exist_ok=True)
@@ -345,8 +355,10 @@ def main():
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           '  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n'
-          '  <url><loc>%sdatenschutz/</loc></url>\n'
-          '</urlset>\n' % (html.escape(base), version[:10], html.escape(base)))
+          '%s'
+          '</urlset>\n' % (html.escape(base), version[:10],
+                           ''.join('  <url><loc>%s%s/</loc></url>\n' % (html.escape(base), slug)
+                                   for slug in MD_PAGES.values())))
 
     for name in sorted(os.listdir(out)):
         p = os.path.join(out, name)
