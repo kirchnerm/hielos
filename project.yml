@@ -12,6 +12,11 @@ targets:
     type: application
     platform: iOS
     sources: [Hielos]
+    info:
+      path: Hielos/Info.plist
+      properties:
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [de.kirchnerm.hielos.refresh]
     dependencies:
       - package: HielosKit
     settings:

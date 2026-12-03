@@ -1,10 +1,16 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct HielosApp: App {
-    @State private var store = ScheduleStore()
+    @State private var store = ScheduleStore.shared
+    @State private var notifications = NotificationManager.shared
     @State private var tab = Self.initialTab
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,16 +21,39 @@ struct HielosApp: App {
                 QueryView()
                     .tabItem { Label("Abfrage", systemImage: "calendar") }
                     .tag(1)
+                HintsView()
+                    .tabItem { Label("Hinweise", systemImage: "bell") }
+                    .tag(2)
             }
             .environment(store)
-            .task { await store.refreshIfNeeded() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await store.refreshIfNeeded() } }
+            .environment(notifications)
+            .task {
+                await store.refreshIfNeeded()
+                await notifications.reschedule()
             }
+            .onChange(of: scenePhase) { _, phase in
+                switch phase {
+                case .active:
+                    Task {
+                        await store.refreshIfNeeded()
+                        await notifications.reschedule()
+                    }
+                case .background:
+                    BackgroundRefresh.scheduleNext()
+                default:
+                    break
+                }
+            }
+            .onChange(of: store.schedule?.generated) {
+                Task { await notifications.reschedule() }
+            }
+        }
+        .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {
+            await BackgroundRefresh.run()
         }
     }
 
-    /// Für Screenshots im Simulator: `-startTab 1` öffnet direkt die Abfrage.
+    /// Für Screenshots im Simulator: `-startTab 1` öffnet direkt die Abfrage, `2` die Hinweise.
     private static var initialTab: Int {
         #if DEBUG
         UserDefaults.standard.integer(forKey: "startTab")

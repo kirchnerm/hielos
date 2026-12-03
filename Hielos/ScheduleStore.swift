@@ -5,6 +5,8 @@ import Observation
 /// Hält den aktuellen Plan: sofort aus dem Zwischenspeicher, dann frisch aus dem Netz.
 @MainActor @Observable
 final class ScheduleStore {
+    static let shared = ScheduleStore()
+
     private(set) var schedule: Schedule?
     private(set) var lastFetch: Date?
     private(set) var lastError: String?
