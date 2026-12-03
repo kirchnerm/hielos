@@ -347,7 +347,7 @@
 				CODE_SIGN_ENTITLEMENTS = Hielos/Hielos.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -440,7 +440,7 @@
 				CODE_SIGN_ENTITLEMENTS = Hielos/Hielos.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -523,7 +523,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = HielosWidget/HielosWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;
@@ -547,7 +547,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = HielosWidget/HielosWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;

@@ -303,14 +303,14 @@ def wordmark(color, dot):
 
 
 # --- App-Icon ---------------------------------------------------------------------------
-TRACES = 'M-20 236C260 110 520 320 1044 170M-20 850C300 750 640 950 1044 810M-20 898C320 792 660 992 1044 862'
+# Cubitos Kopf groß auf Flutlicht-Gelb, darunter eine weiße Kufenspur.
+TRACE = 'M-40 870C240 760 620 950 1064 780'
 
 
-def icon(bg, disc, trace, trace_opacity):
-    s = '<rect width="1024" height="1024" fill="%s"/>' % bg
-    s += '<path d="%s" stroke="%s" stroke-width="10" opacity="%s"/>' % (TRACES, trace, trace_opacity)
-    s += '<circle cx="512" cy="512" r="384" fill="%s"/>' % disc
-    s += '<g transform="translate(520 528) rotate(-7) scale(4) translate(-121 -135)">%s</g>' % figure('kopf', halo=False)
+def icon():
+    s = '<rect width="1024" height="1024" fill="%s"/>' % GELB
+    s += '<path d="%s" stroke="%s" stroke-width="14" opacity="0.7"/>' % (TRACE, WEISS)
+    s += '<g transform="translate(520 495) rotate(-7) scale(3.9) translate(-121 -135)">%s</g>' % figure('kopf', halo=False)
     return svg((0, 0, 1024, 1024), s)
 
 
@@ -358,6 +358,5 @@ write(os.path.join(EXPORT, 'logo-nacht.svg'), wordmark(NACHT, ROT))
 write(os.path.join(EXPORT, 'logo-weiss.svg'), wordmark(WEISS, ROT))
 write(os.path.join(EXPORT, 'logo-cubito-nacht.svg'), wordmark(NACHT, 'cubito'))
 write(os.path.join(EXPORT, 'logo-cubito-weiss.svg'), wordmark(WEISS, 'cubito'))
-write(os.path.join(EXPORT, 'icon.svg'), icon(NACHT, GELB, '#7FB2E5', '0.35'))
-write(os.path.join(ROOT, 'web', 'static', 'icons', 'icon.svg'), icon(NACHT, GELB, '#7FB2E5', '0.35'))
-write(os.path.join(EXPORT, 'icon-flutlicht.svg'), icon(GELB, '#FFE9A6', WEISS, '0.7'))
+write(os.path.join(EXPORT, 'icon.svg'), icon())
+write(os.path.join(ROOT, 'web', 'static', 'icons', 'icon.svg'), icon())
