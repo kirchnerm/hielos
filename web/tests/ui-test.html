@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Klicktest der Oberfläche. Läuft gegen den Build, über einen lokalen Server (gleicher Ursprung):
+       python3 web/build.py && cp ../data/schedule.json build/web/ && cp web/tests/ui-test.html build/web/
+       (cd build/web && python3 -m http.server 8765) &
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --virtual-time-budget=8000 \
+         --dump-dom http://127.0.0.1:8765/ui-test.html | grep -E "^(OK|FEHLER)"            -->
+<html lang="de"><meta charset="utf-8">
+<iframe id="f" src="Hielos.html?jetzt=2026-12-04T16:50&amp;farbe=hell" style="width:402px;height:800px;border:0"></iframe>
+<pre id="out">läuft …</pre>
+<script>
+var log = [];
+function check(cond, label) { log.push((cond ? 'OK      ' : 'FEHLER  ') + label); }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+document.getElementById('f').onload = async function () {
+  var w = this.contentWindow, d = w.document;
+  function tab() { return d.getElementById('app').getAttribute('data-tab'); }
+  function line(sel) { var el = d.querySelector(sel); return el ? el.textContent : ''; }
+  try {
+    await wait(300);
+    var tabs = d.querySelectorAll('.tabbar button');
+    check(tab() === '0' && line('#jetzt .greeting') === 'Eis gude!', 'Start auf „Jetzt“');
+    tabs[2].click();
+    check(tab() === '2' && w.location.hash === '#woche', 'Tab „Woche“ und #woche');
+    check(!!d.querySelector('#woche #alle-zeiten'), 'Zeitenliste steht in der Woche');
+    check(line('.week-nav .hint') === 'Diese Woche', 'aktuelle Woche zuerst');
+    d.querySelector('[data-week="1"]').click();
+    check(line('.week-nav .range').indexOf('07.12.') === 0 && line('.week-nav .hint') === 'Nächste Woche', 'eine Woche weiter');
+    check(!!d.querySelector('#woche #alle-zeiten'), 'Zeitenliste übersteht das Blättern');
+    check(line('#woche').indexOf('Kein öffentlicher Eislauf.') >= 0, 'ganz geschlossener Tag (Mi. 09.12.)');
+    d.querySelector('[data-day="2026-12-10"]').click();
+    check(tab() === '1', 'Tag öffnet die Abfrage');
+    check(!d.getElementById('field-day').hidden && d.getElementById('q-day').value === '2026-12-10', 'Datumsfeld mit 10.12.');
+    check(line('#query-result .date-line').indexOf('Do. 10.12.') === 0, 'Abfrage zeigt Do. 10.12.');
+    var t = d.getElementById('q-time');
+    t.value = '19:00';
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    check(line('#query-result .date-line') === 'Do. 10.12. · 19:00 Uhr', 'Uhrzeit 19:00');
+    d.querySelector('[data-choice="tomorrow"]').click();
+    check(d.getElementById('field-day').hidden && line('#query-result .date-line') === 'Sa. 05.12. · 19:00 Uhr', '„Morgen“');
+    tabs[0].click();
+    check(tab() === '0', 'zurück zu „Jetzt“');
+    d.querySelector('#jetzt a[href="#impressum"]').click();
+    await wait(150);
+    check(w.getComputedStyle(d.getElementById('impressum')).display === 'block', 'Impressum geht auf');
+    d.querySelector('#impressum [data-close]').click();
+    await wait(400);
+    check(w.getComputedStyle(d.getElementById('impressum')).display === 'none', 'Impressum geht zu');
+    check(tab() === '0', 'Tab bleibt nach dem Schließen');
+    w.location.hash = '#abfrage';
+    await wait(150);
+    check(tab() === '1', '#abfrage wählt den Tab');
+  } catch (e) {
+    log.push('FEHLER  Ausnahme: ' + e);
+  }
+  document.getElementById('out').textContent = '\n' + log.join('\n') + '\n';
+};
+</script>
+</html>

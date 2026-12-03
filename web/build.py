@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Baut die Web-App von Hielos.
+
+    python3 web/build.py                                  # nach build/web, Plan aus ../data/schedule.json
+    python3 web/build.py --schedule site/schedule.json --out site --strict   # so in der GitHub Action
+
+Erzeugt:
+  index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
+  Hielos.html           eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
+  fonts/, icons/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
+
+schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
+--strict bricht ab, wenn im Impressum Angaben fehlen – damit nichts Unvollständiges online geht.
+"""
+import argparse
+import base64
+import datetime
+import html
+import json
+import os
+import shutil
+import sys
+import urllib.request
+
+WEB = os.path.dirname(os.path.abspath(__file__))
+APP = os.path.dirname(WEB)
+SRC = os.path.join(WEB, 'src')
+STATIC = os.path.join(WEB, 'static')
+BRAND = os.path.join(APP, 'Shared', 'Brand.xcassets')
+
+TITLE = 'Eislaufen in Frankfurt: Was ist gerade offen? – Hielos'
+DESCRIPTION = ('Öffentlicher Eislauf in der Eissporthalle Frankfurt: welche Eisfläche jetzt offen ist, wie lange noch, '
+               'und die Zeiten für heute, morgen und die nächsten Wochen. Inoffiziell, aus den Wochenplänen der Halle.')
+OG_TITLE = 'Hielos – Eislaufen in Frankfurt'
+OG_DESCRIPTION = 'Welche Eisfläche der Eissporthalle Frankfurt ist gerade offen – und wie lange noch?'
+WEEKDAYS = ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.']
+MOODS = ['offen', 'letzte-runde', 'gleich', 'zu', 'kein-plan']
+IMAGESETS = {'offen': 'CubitoOffen', 'letzte-runde': 'CubitoLetzteRunde', 'gleich': 'CubitoGleich',
+             'zu': 'CubitoZu', 'kein-plan': 'CubitoKeinPlan'}
+
+
+def read(*parts):
+    with open(os.path.join(*parts), encoding='utf-8') as fh:
+        return fh.read()
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write(text)
+
+
+def svg(name, filename):
+    text = read(BRAND, name + '.imageset', filename).strip()
+    return text
+
+
+def fill(template, values):
+    for key, value in values.items():
+        template = template.replace('{{%s}}' % key, value)
+    if '{{' in template:
+        start = template.index('{{')
+        raise SystemExit('Platzhalter nicht ersetzt: ' + template[start:start + 40])
+    return template
+
+
+def script_json(value):
+    """JSON, das sicher in einem <script>-Element steht."""
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+
+# --- Rechtliches ----------------------------------------------------------------------------
+
+def legal(site, strict):
+    op = site['operator']
+    missing = [k for k in ('name', 'street', 'postalCodeCity', 'email') if not op.get(k, '').strip()]
+    if missing:
+        msg = 'Impressum unvollständig, es fehlt: %s (web/site.json)' % ', '.join(missing)
+        if strict:
+            raise SystemExit(msg)
+        print('WARNUNG: ' + msg, file=sys.stderr)
+
+    def value(key, label):
+        v = op.get(key, '').strip()
+        return html.escape(v) if v else '<mark>[%s fehlt]</mark>' % label
+
+    email = op.get('email', '').strip()
+    # Adresse als Zeichenreferenzen: lesbar für Menschen, lästiger für Adresssammler.
+    email_html = ''.join('&#%d;' % ord(c) for c in email) if email else '<mark>[E-Mail fehlt]</mark>'
+    values = {'NAME': value('name', 'Name'), 'STREET': value('street', 'Straße'),
+              'CITY': value('postalCodeCity', 'PLZ Ort'), 'EMAIL': email_html,
+              'AS_OF': html.escape(site.get('legalAsOf', ''))}
+    return fill(read(SRC, 'impressum.html'), values), fill(read(SRC, 'datenschutz.html'), values)
+
+
+# --- Alle Zeiten als Text: für Suchmaschinen, Vorleser und Browser ohne JavaScript ----------
+
+def all_times(raw):
+    days = raw.get('days', {})
+    areas = raw.get('areas', [])
+    weeks = raw.get('weeks') or []
+    if not weeks and days:
+        keys = sorted(days)
+        weeks = [{'start': keys[0], 'end': keys[-1]}]
+    out = ['<details class="card all-times" id="alle-zeiten" open><summary>Alle Zeiten als Liste</summary><div class="inner">',
+           '<h2>Öffentlicher Eislauf in der Eissporthalle Frankfurt</h2>']
+    for week in weeks:
+        start = datetime.date.fromisoformat(week['start'])
+        end = datetime.date.fromisoformat(week['end'])
+        out.append('<h3>Woche vom %s bis %s</h3><ul>' % (start.strftime('%d.%m.'), end.strftime('%d.%m.%Y')))
+        d = start
+        while d <= end:
+            key = d.isoformat()
+            label = '%s %s' % (WEEKDAYS[d.weekday()], d.strftime('%d.%m.'))
+            per_area = days.get(key)
+            if per_area is None:
+                text = 'noch kein Plan'
+            else:
+                parts = []
+                for area in areas:
+                    ivs = per_area.get(area['id'], [])
+                    if ivs:
+                        parts.append('%s %s' % (html.escape(area['name']), ', '.join('%s–%s' % (a, b) for a, b in ivs)))
+                text = '; '.join(parts) if parts else 'kein öffentlicher Eislauf'
+            out.append('<li><time datetime="%s"><strong>%s:</strong></time> %s</li>' % (key, label, text))
+            d += datetime.timedelta(days=1)
+        out.append('</ul>')
+    out.append('<p>Inoffiziell, ohne Gewähr. Quelle: <a href="%s" rel="noopener">Wochenpläne der Eissporthalle Frankfurt</a>.</p>'
+               % html.escape(raw.get('source', 'https://www.eissporthalle-ffm.de/de/eislaufen')))
+    out.append('</div></details>')
+    return '\n'.join(out)
+
+
+# --- Seite --------------------------------------------------------------------------------
+
+def page(mode, raw, site, impressum, datenschutz, font_url):
+    base = site['baseUrl']
+    generated = raw.get('generated', '')
+    jsonld = {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        'name': 'Hielos',
+        'alternateName': 'Hielos – Eislaufen in Frankfurt',
+        'url': base,
+        'description': DESCRIPTION,
+        'inLanguage': 'de',
+        'applicationCategory': 'SportsApplication',
+        'operatingSystem': 'Web',
+        'isAccessibleForFree': True,
+        'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
+        'about': {'@type': 'SportsActivityLocation', 'name': 'Eissporthalle Frankfurt',
+                  'url': 'https://www.eissporthalle-ffm.de/'},
+        'author': {'@type': 'Person', 'name': site['operator']['name']},
+        'dateModified': generated,
+        'image': base + 'og.png',
+    }
+    if mode == 'hosted':
+        head_links = ('<link rel="icon" href="icons/icon.svg" type="image/svg+xml">\n'
+                      '<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">\n'
+                      '<link rel="apple-touch-icon" href="icons/icon-180.png">\n'
+                      '<link rel="manifest" href="manifest.webmanifest">')
+    else:
+        icon = base64.b64encode(read_bytes(STATIC, 'icons', 'icon-180.png')).decode()
+        head_links = '<link rel="icon" href="data:image/png;base64,%s">' % icon
+
+    cubito = {mood: svg(IMAGESETS[mood], 'cubito-%s.svg' % mood) for mood in MOODS}
+    wordmark = (svg('Wordmark', 'wordmark-hell.svg').replace('<svg ', '<svg class="light" aria-hidden="true" ', 1) +
+                svg('Wordmark', 'wordmark-dunkel.svg').replace('<svg ', '<svg class="dark" aria-hidden="true" ', 1))
+    config = {'mode': mode, 'baseUrl': base, 'scheduleUrl': site['scheduleUrl'], 'cubito': cubito}
+    style = read(SRC, 'style.css').replace('/*FONT*/', font_url)
+    scripts = read(SRC, 'hielos.js') + '\n' + read(SRC, 'ui.js')
+
+    return fill(read(SRC, 'index.html'), {
+        'TITLE': html.escape(TITLE),
+        'DESCRIPTION': html.escape(DESCRIPTION),
+        'ROBOTS': 'index, follow, max-image-preview:large' if mode == 'hosted' else 'noindex',
+        'BASE_URL': html.escape(base),
+        'OG_TITLE': html.escape(OG_TITLE),
+        'OG_DESCRIPTION': html.escape(OG_DESCRIPTION),
+        'HEAD_LINKS': head_links,
+        'JSONLD': script_json(jsonld),
+        'STYLE': style,
+        'WORDMARK': wordmark,
+        'ALL_TIMES': all_times(raw),
+        'IMPRESSUM': impressum,
+        'DATENSCHUTZ': datenschutz,
+        'PLAN_JSON': script_json(raw),
+        'CONFIG': script_json(config),
+        'SCRIPTS': scripts.replace('</script', '<\\/script'),
+    })
+
+
+def read_bytes(*parts):
+    with open(os.path.join(*parts), 'rb') as fh:
+        return fh.read()
+
+
+def service_worker(version):
+    return """// Offline-Hülle der Online-Version: erst das Netz, sonst der Zwischenspeicher. Stand %s
+var CACHE = 'hielos-%s';
+var SHELL = ['./', 'index.html', 'schedule.json', 'fonts/nunito-latin.woff2', 'icons/icon-180.png', 'manifest.webmanifest'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (e) {
+  var url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  var key = url.pathname.endsWith('/schedule.json') ? 'schedule.json' : e.request;
+  e.respondWith(fetch(e.request).then(function (r) {
+    if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
+    return r;
+  }).catch(function () {
+    return caches.match(key, { ignoreSearch: true }).then(function (hit) {
+      return hit || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error());
+    });
+  }));
+});
+""" % (version, version)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--schedule', help='schedule.json (Standard: ../data/schedule.json, sonst aus dem Netz)')
+    ap.add_argument('--out', default=os.path.join(APP, 'build', 'web'))
+    ap.add_argument('--strict', action='store_true', help='abbrechen, wenn im Impressum etwas fehlt')
+    args = ap.parse_args()
+
+    site = json.loads(read(WEB, 'site.json'))
+    path = args.schedule or os.path.join(os.path.dirname(APP), 'data', 'schedule.json')
+    if os.path.exists(path):
+        raw = json.loads(read(path))
+    else:
+        with urllib.request.urlopen(site['scheduleUrl'], timeout=30) as r:
+            raw = json.loads(r.read().decode('utf-8'))
+    if raw.get('version') != 1:
+        raise SystemExit('Unbekannte Plan-Version: %r' % raw.get('version'))
+
+    impressum, datenschutz = legal(site, args.strict)
+    out = args.out
+    os.makedirs(out, exist_ok=True)
+
+    font = read_bytes(STATIC, 'fonts', 'nunito-latin.woff2')
+    write(os.path.join(out, 'index.html'),
+          page('hosted', raw, site, impressum, datenschutz, 'fonts/nunito-latin.woff2'))
+    write(os.path.join(out, 'Hielos.html'),
+          page('standalone', raw, site, impressum, datenschutz,
+               'data:font/woff2;base64,' + base64.b64encode(font).decode()))
+
+    for folder in ('fonts', 'icons'):
+        shutil.copytree(os.path.join(STATIC, folder), os.path.join(out, folder), dirs_exist_ok=True)
+    shutil.copy(os.path.join(STATIC, 'og.png'), os.path.join(out, 'og.png'))
+
+    base = site['baseUrl']
+    write(os.path.join(out, 'manifest.webmanifest'), json.dumps({
+        'name': 'Hielos – Eislaufen in Frankfurt',
+        'short_name': 'Hielos',
+        'description': OG_DESCRIPTION,
+        'lang': 'de',
+        'start_url': './',
+        'scope': './',
+        'display': 'standalone',
+        'background_color': '#EAF6FD',
+        'theme_color': '#0B1D3F',
+        'icons': [
+            {'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any maskable'},
+            {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'},
+        ],
+    }, ensure_ascii=False, indent=2) + '\n')
+    version = raw.get('generated', '')
+    write(os.path.join(out, 'sw.js'), service_worker(version))
+    write(os.path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % base)
+    write(os.path.join(out, 'sitemap.xml'),
+          '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          '  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n'
+          '</urlset>\n' % (html.escape(base), version[:10]))
+
+    for name in sorted(os.listdir(out)):
+        p = os.path.join(out, name)
+        if os.path.isfile(p):
+            print('%-22s %7.1f KB' % (name, os.path.getsize(p) / 1024))
+
+
+if __name__ == '__main__':
+    main()

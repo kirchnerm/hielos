@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Vorschaubild für geteilte Links (static/og.png). Neu erzeugen, im Ordner app/:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --window-size=1200,630 --screenshot=web/static/og.png "file://$PWD/web/tools/og.html" -->
+<html lang="de"><meta charset="utf-8">
+<style>
+@font-face { font-family: Rund; font-weight: 600 800; src: url(../static/fonts/nunito-latin.woff2) format("woff2"); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { position: relative; background: #0B1D3F; color: #fff; font-family: Rund, sans-serif; }
+.traces { position: absolute; left: 0; bottom: 40px; width: 1200px; height: 120px; }
+.text { position: absolute; left: 84px; top: 110px; width: 640px; }
+.wordmark { width: 380px; display: block; }
+h1 { margin: 46px 0 0; font-size: 62px; line-height: 70px; font-weight: 700; letter-spacing: -0.5px; }
+h1 span { color: #FFC93C; }
+p { margin: 22px 0 0; font-size: 28px; line-height: 36px; font-weight: 700; color: #A9C4E8; }
+.cubito { position: absolute; right: 48px; top: 70px; width: 440px; transform: rotate(4deg); }
+</style>
+<svg class="traces" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M-20 60C380 0 700 120 1220 40M-20 92C400 30 720 150 1220 72" fill="none" stroke="#2F4F8C" stroke-width="5" stroke-linecap="round"/></svg>
+<div class="text">
+  <img class="wordmark" src="../../Shared/Brand.xcassets/Wordmark.imageset/wordmark-dunkel.svg" alt="">
+  <h1>Eislaufen in Frankfurt: <span>Was ist gerade offen?</span></h1>
+  <p>Alle Eisflächen der Eissporthalle – jetzt, heute, nächste Woche.</p>
+</div>
+<img class="cubito" src="../../Shared/Brand.xcassets/CubitoOffen.imageset/cubito-offen.svg" alt="">
+</html>

@@ -1,0 +1,11 @@
+{
+  "baseUrl": "https://kirchnerm.github.io/hielos-data/",
+  "scheduleUrl": "https://kirchnerm.github.io/hielos-data/schedule.json",
+  "operator": {
+    "name": "Manuel Kirchner",
+    "street": "",
+    "postalCodeCity": "",
+    "email": "kirchner.m@gmail.com"
+  },
+  "legalAsOf": "Dezember 2026"
+}

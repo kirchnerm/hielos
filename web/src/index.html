@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="robots" content="{{ROBOTS}}">
+<link rel="canonical" href="{{BASE_URL}}">
+<meta name="theme-color" content="#EAF6FD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1D3F" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hielos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Hielos">
+<meta property="og:title" content="{{OG_TITLE}}">
+<meta property="og:description" content="{{OG_DESCRIPTION}}">
+<meta property="og:url" content="{{BASE_URL}}">
+<meta property="og:image" content="{{BASE_URL}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cubito, der Eiswürfel mit dem roten Schal, und der Schriftzug Hielos">
+<meta name="twitter:card" content="summary_large_image">
+{{HEAD_LINKS}}
+<script>
+// Farbschema vor dem ersten Zeichnen: System, oder ?farbe=hell|dunkel (für Screenshots).
+(function () {
+  var forced = (/[?&]farbe=(hell|dunkel)/.exec(location.search) || [])[1];
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    document.documentElement.setAttribute('data-theme', forced ? (forced === 'dunkel' ? 'dark' : 'light') : (mq.matches ? 'dark' : 'light'));
+  }
+  apply();
+  if (!forced && mq.addEventListener) mq.addEventListener('change', apply);
+})();
+</script>
+<script type="application/ld+json">{{JSONLD}}</script>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<div class="app" id="app" data-tab="0">
+  <header class="topbar">
+    <span class="wordmark" role="img" aria-label="Hielos">{{WORDMARK}}</span>
+    <div>
+      <h1 class="visually-hidden">Hielos – öffentlicher Eislauf in der Eissporthalle Frankfurt</h1>
+      <p>Eislaufen in Frankfurt – wann ist offen? Inoffiziell, ohne Gewähr.</p>
+    </div>
+  </header>
+
+  <main class="screen" id="jetzt" aria-label="Jetzt">
+    <noscript><div class="card" style="margin-top:16px"><p class="quiet">Hielos braucht JavaScript für die Ansicht „Jetzt“. Alle Zeiten stehen unten als Liste.</p></div></noscript>
+  </main>
+  <section class="screen" id="abfrage" aria-label="Abfrage"></section>
+  <section class="screen" id="woche" aria-label="Wochenplan"></section>
+
+  {{ALL_TIMES}}
+
+  <footer class="wide-footer" id="wide-footer"></footer>
+
+  <nav class="tabbar" aria-label="Ansichten" role="tablist">
+    <button type="button" role="tab" data-tab-index="0" aria-selected="true" aria-controls="jetzt">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g class="fill-off" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="10.6"/><path d="M14 8.4V14h4.6"/></g>
+        <g class="fill-on"><circle cx="14" cy="14" r="11.8" fill="currentColor"/><path class="knock" d="M14 8V14h4.8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+      <span>Jetzt</span>
+    </button>
+    <button type="button" role="tab" data-tab-index="1" aria-selected="false" aria-controls="abfrage">
+      <svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor">
+        <rect x="3.6" y="4.6" width="20.8" height="19.4" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M3.6 8.6a4 4 0 0 1 4-4h12.8a4 4 0 0 1 4 4v1.6H3.6z"/>
+        <circle cx="8.8" cy="14" r="1.2"/><circle cx="12.4" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/><circle cx="19.6" cy="14" r="1.2"/>
+        <circle cx="8.8" cy="17.4" r="1.2"/><circle cx="12.4" cy="17.4" r="1.2"/><circle cx="16" cy="17.4" r="1.2"/><circle cx="19.6" cy="17.4" r="1.2"/>
+        <circle cx="8.8" cy="20.8" r="1.2"/><circle cx="12.4" cy="20.8" r="1.2"/><circle cx="16" cy="20.8" r="1.2"/>
+      </svg>
+      <span>Abfrage</span>
+    </button>
+    <button type="button" role="tab" data-tab-index="2" aria-selected="false" aria-controls="woche">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <g class="fill-off" fill="currentColor"><rect x="3.6" y="4.6" width="20.8" height="19.4" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="7.4" y="9" width="8.6" height="2.8" rx="1.4"/><rect x="11.2" y="13" width="9.4" height="2.8" rx="1.4"/><rect x="7.4" y="17" width="13.2" height="2.8" rx="1.4"/></g>
+        <g class="fill-on"><rect x="2.5" y="3.5" width="23" height="21.6" rx="5" fill="currentColor"/><g class="knock"><path d="M8.8 10.4h6M12.6 14.4h6.6M8.8 18.4h10.4" fill="none" stroke-width="2.8" stroke-linecap="round"/></g></g>
+      </svg>
+      <span>Woche</span>
+    </button>
+  </nav>
+</div>
+
+<div class="sheet" id="impressum" role="dialog" aria-labelledby="impressum-title">
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2 id="impressum-title">Impressum</h2><a href="#" data-close>Fertig</a></div>
+    <div class="sheet-body">{{IMPRESSUM}}</div>
+  </div>
+</div>
+<div class="sheet" id="datenschutz" role="dialog" aria-labelledby="datenschutz-title">
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2 id="datenschutz-title">Datenschutz</h2><a href="#" data-close>Fertig</a></div>
+    <div class="sheet-body">{{DATENSCHUTZ}}</div>
+  </div>
+</div>
+
+<script id="plan" type="application/json">{{PLAN_JSON}}</script>
+<script>window.HIELOS_CONFIG = {{CONFIG}};</script>
+<script>{{SCRIPTS}}</script>
+</body>
+</html>

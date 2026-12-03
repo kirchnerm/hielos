@@ -41,6 +41,29 @@ python3 tools/make_brand.py    # Bildsätze nach Shared/Brand.xcassets, alles We
 swift tools/make_icon.swift build/brand/icon.svg Hielos/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 
+## Web-App
+
+`web/` – dieselbe App für den Browser: „Jetzt“ und „Abfrage“ wie auf dem iPhone, statt „Hinweise“ ein
+Wochenplan; ab 760 px Breite stehen alle Ansichten nebeneinander (dazu „Später heute“ und die Zeiten,
+in denen alle Flächen offen sind). Kein Framework, nur Python-Standardbibliothek zum Bauen.
+
+- `web/src/hielos.js` – Logik, Gegenstück zu HielosKit. **Bei Änderungen an HielosKit nachziehen.**
+- `web/src/ui.js`, `style.css`, `index.html` – Oberfläche; `impressum.html`, `datenschutz.html` – Rechtliches
+- `web/site.json` – Adresse der Seite und Angaben fürs Impressum
+- `web/static/` – Schrift (Nunito, OFL), Icons (aus dem App-Icon), Vorschaubild `og.png` (`web/tools/og.html`)
+
+```sh
+python3 web/build.py           # nach build/web: index.html (Online-Version) und Hielos.html (eine Datei)
+web/tests/run.sh               # Logik-Tests (JavaScriptCore des Macs, kein Node nötig)
+```
+
+Online geht sie über die Action in [hielos-data](https://github.com/kirchnerm/hielos-data), die bei jedem
+Lauf `python3 web/build.py --strict` mit dem frischen Plan ausführt. `Hielos.html` funktioniert per
+Doppelklick ohne Server: Plan, Grafiken und Schrift stecken drin, mit Netz holt sie den aktuellen Plan.
+Die Seite kennt `?jetzt=2026-12-04T16:50`, `?tab=1` und `?farbe=hell|dunkel` für Screenshots;
+der Klicktest steht in `web/tests/ui-test.html`. Icons nach einer Änderung am App-Icon neu skalieren:
+`for s in 180 192 512; do sips -z $s $s Hielos/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out web/static/icons/icon-$s.png; done`
+
 ## Screenshots im Simulator
 
 Der DEBUG-Build kennt ein paar Startargumente:
