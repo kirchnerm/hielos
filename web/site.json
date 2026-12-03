@@ -3,8 +3,8 @@
   "scheduleUrl": "https://kirchnerm.github.io/hielos-data/schedule.json",
   "operator": {
     "name": "Manuel Kirchner",
-    "street": "",
-    "postalCodeCity": "",
+    "street": "Schloßstr. 87",
+    "postalCodeCity": "60486 Frankfurt",
     "email": "kirchner.m@gmail.com"
   },
   "legalAsOf": "Dezember 2026"
