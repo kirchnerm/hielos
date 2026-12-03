@@ -25,7 +25,7 @@ struct NowView: View {
         let changes = schedule.changes(after: now, within: 30 * 60)
         return List {
             Section {
-                ForEach(schedule.status(at: now)) { status in
+                ForEach(schedule.status(at: now, openFirst: true)) { status in
                     AreaRow(status: status, now: now, format: format)
                 }
             } header: {

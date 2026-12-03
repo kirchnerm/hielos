@@ -48,7 +48,7 @@ struct QueryView: View {
             .environment(\.timeZone, cal.timeZone)
 
             Section {
-                ForEach(schedule.status(at: moment)) { status in
+                ForEach(schedule.status(at: moment, openFirst: true)) { status in
                     AreaRow(status: status, now: moment, format: format)
                 }
             } header: {

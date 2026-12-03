@@ -58,8 +58,11 @@ extension Schedule {
     }
 
     /// Zustand aller Flächen zu einem Zeitpunkt („Was ist jetzt / um 19 Uhr offen?“).
-    public func status(at date: Date) -> [AreaStatus] {
-        areas.map { AreaStatus(area: $0, state: state(of: $0, at: date)) }
+    /// Mit `openFirst` stehen offene Flächen oben; innerhalb der Gruppen bleibt die Reihenfolge des Plans.
+    public func status(at date: Date, openFirst: Bool = false) -> [AreaStatus] {
+        let all = areas.map { AreaStatus(area: $0, state: state(of: $0, at: date)) }
+        guard openFirst else { return all }
+        return all.filter { $0.state.isOpen } + all.filter { !$0.state.isOpen }
     }
 
     /// Öffnungen und Schließungen im Zeitraum `(date, date + duration]`, zeitlich sortiert.

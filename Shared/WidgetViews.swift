@@ -74,7 +74,7 @@ private struct SmallView: View {
         let format = HielosFormat(calendar: schedule.calendar)
         VStack(alignment: .leading, spacing: 5) {
             Header(format: format, now: now)
-            ForEach(schedule.status(at: now)) { status in
+            ForEach(schedule.status(at: now, openFirst: true)) { status in
                 HStack(spacing: 5) {
                     Circle().fill(dotColor(status.state)).frame(width: 7, height: 7)
                     Text(status.area.name)
@@ -102,7 +102,7 @@ private struct MediumView: View {
         let next = schedule.changes(after: now, within: 12 * 3600).first
         VStack(alignment: .leading, spacing: 4) {
             Header(format: format, now: now)
-            ForEach(schedule.status(at: now)) { status in
+            ForEach(schedule.status(at: now, openFirst: true)) { status in
                 HStack(spacing: 6) {
                     Circle().fill(dotColor(status.state)).frame(width: 7, height: 7)
                     Text(status.area.name)
