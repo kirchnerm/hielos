@@ -9,7 +9,7 @@ Zugang: ein API-Schlüssel (Team, Rolle „App-Manager“) als build/asc/AuthKey
 build/asc/config.json mit {"keyId": "…", "issuerId": "…"}. build/ wird nicht committet.
 Texte: appstore/de-DE.json. Bilder: build/appstore/screenshots/<Breite>x<Höhe>/ (tools/make_screenshots.sh).
 
-Bewusst nicht angefasst: Versionsnummer, Build-Auswahl, Rechte an Inhalten Dritter, App-Datenschutz
+Bewusst nicht angefasst: Name, Versionsnummer, Build-Auswahl, Rechte an Inhalten Dritter, App-Datenschutz
 („Datenerfassung“, gibt es in der API nicht), Kontaktdaten für die Prüfung – und eingereicht wird nichts.
 Nur Python-Standardbibliothek; signiert wird mit openssl.
 """
@@ -221,16 +221,17 @@ def push(replace_screenshots):
     # App-Informationen: Untertitel, Datenschutz, Kategorie, Altersfreigabe
     info = app_info(a['id'])
     loc = localization('/v1/appInfos/%s/appInfoLocalizations' % info['id'], locale)
-    attrs = {'name': meta['name'], 'subtitle': meta['subtitle'], 'privacyPolicyUrl': meta['privacyPolicyUrl']}
+    # Den Namen pflegst du selbst in App Store Connect (er muss im ganzen Store eindeutig sein).
+    attrs = {'subtitle': meta['subtitle'], 'privacyPolicyUrl': meta['privacyPolicyUrl']}
     if loc:
         call('PATCH', '/v1/appInfoLocalizations/%s' % loc['id'],
              {'data': {'type': 'appInfoLocalizations', 'id': loc['id'], 'attributes': attrs}})
     else:
-        attrs['locale'] = locale
+        attrs.update(locale=locale, name=a['attributes']['name'])
         call('POST', '/v1/appInfoLocalizations', {'data': {
             'type': 'appInfoLocalizations', 'attributes': attrs,
             'relationships': {'appInfo': rel('appInfos', info['id'])}}})
-    print('Name „%s“, Untertitel, Datenschutz-URL ✓' % meta['name'])
+    print('Untertitel, Datenschutz-URL ✓')
 
     call('PATCH', '/v1/appInfos/%s' % info['id'], {'data': {
         'type': 'appInfos', 'id': info['id'],

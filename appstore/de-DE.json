@@ -1,7 +1,6 @@
 {
   "locale": "de-DE",
-  "name": "Eis gude!",
-  "subtitle": "Offene Eisflächen in Frankfurt",
+  "subtitle": "Ist das Eis gerade offen?",
   "privacyPolicyUrl": "https://github.com/kirchnerm/hielos/blob/main/PRIVACY.md",
   "supportUrl": "https://github.com/kirchnerm/hielos/blob/main/SUPPORT.md",
   "promotionalText": "Ein Blick, und du weißt, welche Fläche der Eissporthalle Frankfurt gerade offen ist – und Cubito sagt Bescheid, bevor deine aufmacht.",
