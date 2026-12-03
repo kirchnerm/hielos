@@ -226,9 +226,11 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					39EF5A46F09DA8D46C3765A0 = {
+						DevelopmentTeam = SBF286BH4M;
 						ProvisioningStyle = Automatic;
 					};
 					6F64471C4BD504C80BA9AC1D = {
+						DevelopmentTeam = SBF286BH4M;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -314,6 +316,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBF286BH4M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Hielos/Info.plist;
@@ -406,6 +409,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBF286BH4M;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Hielos/Info.plist;
@@ -488,6 +492,7 @@
 				CODE_SIGN_ENTITLEMENTS = HielosWidget/HielosWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
@@ -511,6 +516,7 @@
 				CODE_SIGN_ENTITLEMENTS = HielosWidget/HielosWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
