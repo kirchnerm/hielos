@@ -37,7 +37,7 @@ targets:
       groups: [common]
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.kirchnerm.hielos
-        INFOPLIST_KEY_CFBundleDisplayName: Hielos
+        INFOPLIST_KEY_CFBundleDisplayName: "Eis gude!"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
@@ -66,5 +66,5 @@ targets:
       groups: [common]
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.kirchnerm.hielos.widget
-        INFOPLIST_KEY_CFBundleDisplayName: Hielos
+        INFOPLIST_KEY_CFBundleDisplayName: "Eis gude!"
         SKIP_INSTALL: YES

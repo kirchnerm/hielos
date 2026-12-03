@@ -1,6 +1,6 @@
-# Datenschutzerklärung für die App „Hielos“
+# Datenschutzerklärung für die App „Eis gude!“
 
-Kurz: Hielos erhebt keine Daten über dich. Es gibt kein Konto, keine Werbung, keine Reichweitenmessung
+Kurz: Die App erhebt keine Daten über dich. Es gibt kein Konto, keine Werbung, keine Reichweitenmessung
 und keine eingebundenen Dienste Dritter. Die App lädt nur den öffentlichen Eislaufplan.
 
 ## Verantwortlich
@@ -10,12 +10,12 @@ E-Mail: kirchner.m@gmail.com
 
 ## Was die App tut
 
-**Plan laden.** Hielos lädt die Datei `schedule.json` mit den Eislaufzeiten von GitHub Pages
+**Plan laden.** Die App lädt die Datei `schedule.json` mit den Eislaufzeiten von GitHub Pages
 (`kirchnerm.github.io`), einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco,
 CA 94107, USA – beim Öffnen der App, im Hintergrund (wann genau, entscheidet iOS) und durch das Widget.
 Dabei verarbeitet GitHub technisch notwendige Daten, insbesondere deine IP-Adresse, den Zeitpunkt und die
-abgerufene Datei, um sie auszuliefern und vor Missbrauch zu schützen. Auf diese Daten hat der Betreiber von
-Hielos keinen Zugriff. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in
+abgerufene Datei, um sie auszuliefern und vor Missbrauch zu schützen. Auf diese Daten hat der Betreiber der App
+keinen Zugriff. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt in
 einer zuverlässigen Auslieferung des Plans. Für die Übermittlung in die USA gilt der Angemessenheitsbeschluss
 der EU-Kommission zum EU-US Data Privacy Framework, unter dem GitHub zertifiziert ist. Näheres:
 [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).

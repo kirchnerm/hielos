@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zeichnet die Markengrafiken als SVG: Cubito in fünf Stimmungen, Wortmarke, App-Icon.
+"""Zeichnet die Markengrafiken als SVG: Cubito in fünf Stimmungen, Wortmarke „eis gude!“, App-Icon.
 
 Aufruf im Ordner app/:
 
@@ -275,22 +275,31 @@ def svg(viewbox, inner):
             '%s</g></svg>\n' % (w, h, w, h, -x, -y, inner))
 
 
-# --- Wortmarke: eine Kufenspur, überall gleich breit ------------------------------------
-LETTERS = ('M27 24V196M27 141A45 45 0 0 1 117 141V196'      # h
-           'M171 96V196'                                    # i ohne Punkt
-           'M225 146H325A50 50 0 1 0 310.4 181.4'           # e
-           'M379 24V171A25 25 0 0 0 404 196H410'            # l mit Kufe
-           'M463 146A50 50 0 1 0 563 146A50 50 0 1 0 463 146Z'  # o
-           'M672 108A30 25 0 1 0 646 146A30 25 0 1 1 620 184')  # s
+# --- Wortmarke „eis gude!“: eine Kufenspur, überall gleich breit -----------------------------
+# Kleinbuchstaben auf einer Grundlinie bei 196, Mittellänge ab 96, Oberlänge ab 24; Bögen mit Radius 50.
+# Der i-Punkt ist ein gekippter Würfel (bzw. Cubito), der Punkt des Ausrufezeichens ein runder Tropfen.
+I_X = 181
+LETTERS = ('M27 146H127A50 50 0 1 0 112.4 181.4'                       # e
+           'M%d 96V196' % I_X +                                         # i ohne Punkt
+           'M287 108A30 25 0 1 0 261 146A30 25 0 1 1 235 184'          # s
+           'M405 146A50 50 0 1 0 505 146A50 50 0 1 0 405 146Z'         # g: Bauch
+           'M505 96V211A45 45 0 0 1 460 256H430'                        # g: Stamm mit Bogen
+           'M559 96V151A45 45 0 0 0 649 151M649 96V196'                 # u
+           'M703 146A50 50 0 1 0 803 146A50 50 0 1 0 703 146ZM803 24V196'  # d
+           'M857 146H957A50 50 0 1 0 942.4 181.4'                       # e
+           'M1011 24V146')                                               # ! ohne Punkt
+BANG_DOT = (1011, 196)
 
 
 def wordmark(color, dot):
     s = '<path d="%s" stroke="%s" stroke-width="26"/>' % (LETTERS, color)
+    s += '<circle cx="%d" cy="%d" r="14" fill="%s"/>' % (BANG_DOT[0], BANG_DOT[1], color)
     if dot == 'cubito':
-        s += '<g transform="translate(171 72) rotate(-8) scale(0.4) translate(-110 -206)">%s</g>' % figure('kopf')
+        s += '<g transform="translate(%d 72) rotate(-8) scale(0.4) translate(-110 -206)">%s</g>' % (I_X, figure('kopf'))
     else:
-        s += '<rect x="152" y="25" width="38" height="38" rx="9" fill="%s" transform="rotate(-12 171 44)"/>' % dot
-    return svg((0, -8, 702, 228), s)
+        s += '<rect x="%d" y="25" width="38" height="38" rx="9" fill="%s" transform="rotate(-12 %d 44)"/>' % (
+            I_X - 19, dot, I_X)
+    return svg((0, -8, 1038, 286), s)
 
 
 # --- App-Icon ---------------------------------------------------------------------------

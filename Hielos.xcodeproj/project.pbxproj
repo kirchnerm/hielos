@@ -352,7 +352,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Hielos/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
+				INFOPLIST_KEY_CFBundleDisplayName = "Eis gude!";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -445,7 +445,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Hielos/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
+				INFOPLIST_KEY_CFBundleDisplayName = "Eis gude!";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -527,7 +527,7 @@
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
+				INFOPLIST_KEY_CFBundleDisplayName = "Eis gude!";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -551,7 +551,7 @@
 				DEVELOPMENT_TEAM = SBF286BH4M;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HielosWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hielos;
+				INFOPLIST_KEY_CFBundleDisplayName = "Eis gude!";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

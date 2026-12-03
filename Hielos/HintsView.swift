@@ -46,7 +46,7 @@ struct HintsView: View {
 
             if notifications.isDenied && isEnabled {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("Mitteilungen sind für Hielos in den iOS-Einstellungen ausgeschaltet.",
+                    Label("Mitteilungen sind für „Eis gude!“ in den iOS-Einstellungen ausgeschaltet.",
                           systemImage: "bell.slash.fill")
                         .font(.brand(.callout, .bold))
                     Button("Einstellungen öffnen") {

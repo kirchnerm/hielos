@@ -187,7 +187,7 @@
   function legalLinks() {
     var other = CFG.mode === 'standalone'
       ? '<a href="' + esc(CFG.baseUrl) + '" rel="noopener">Online-Version</a>'
-      : '<a href="Hielos.html" download>Als Datei laden</a>';
+      : '<a href="Eis-gude.html" download>Als Datei laden</a>';
     return '<p class="legal-links"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
   }
 
@@ -330,7 +330,7 @@
   }
 
   function aboutText() {
-    return '<p class="about">Hielos zeigt die Zeiten für den öffentlichen Eislauf in der Eissporthalle Frankfurt – ' +
+    return '<p class="about">„Eis gude!“ zeigt die Zeiten für den öffentlichen Eislauf in der Eissporthalle Frankfurt – ' +
       'Große Halle, Kleine Halle, Außenring und Außenfläche – ausgelesen aus den Wochenplänen der Halle und alle drei Stunden aktualisiert. ' +
       'Ein privates Projekt, keine Seite der Eissporthalle.</p>';
   }

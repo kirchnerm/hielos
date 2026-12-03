@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Baut die Web-App von Hielos.
+"""Baut die Web-App von „Eis gude!“ (intern Hielos).
 
     python3 web/build.py                                  # nach build/web, Plan aus ../data/schedule.json
     python3 web/build.py --schedule site/schedule.json --out site --strict   # so in der GitHub Action
 
 Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
-  Hielos.html           eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
+  Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
   fonts/, icons/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
@@ -28,10 +28,10 @@ SRC = os.path.join(WEB, 'src')
 STATIC = os.path.join(WEB, 'static')
 BRAND = os.path.join(APP, 'Shared', 'Brand.xcassets')
 
-TITLE = 'Eislaufen in Frankfurt: Was ist gerade offen? – Hielos'
+TITLE = 'Eislaufen in Frankfurt: Was ist gerade offen? – Eis gude!'
 DESCRIPTION = ('Öffentlicher Eislauf in der Eissporthalle Frankfurt: welche Eisfläche jetzt offen ist, wie lange noch, '
                'und die Zeiten für heute, morgen und die nächsten Wochen. Inoffiziell, aus den Wochenplänen der Halle.')
-OG_TITLE = 'Hielos – Eislaufen in Frankfurt'
+OG_TITLE = 'Eis gude! – Eislaufen in Frankfurt'
 OG_DESCRIPTION = 'Welche Eisfläche der Eissporthalle Frankfurt ist gerade offen – und wie lange noch?'
 WEEKDAYS = ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.']
 MOODS = ['offen', 'letzte-runde', 'gleich', 'zu', 'kein-plan']
@@ -139,8 +139,8 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
     jsonld = {
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
-        'name': 'Hielos',
-        'alternateName': 'Hielos – Eislaufen in Frankfurt',
+        'name': 'Eis gude!',
+        'alternateName': 'Eis gude! – Eislaufen in Frankfurt',
         'url': base,
         'description': DESCRIPTION,
         'inLanguage': 'de',
@@ -247,7 +247,7 @@ def main():
     font = read_bytes(STATIC, 'fonts', 'nunito-latin.woff2')
     write(os.path.join(out, 'index.html'),
           page('hosted', raw, site, impressum, datenschutz, 'fonts/nunito-latin.woff2'))
-    write(os.path.join(out, 'Hielos.html'),
+    write(os.path.join(out, 'Eis-gude.html'),
           page('standalone', raw, site, impressum, datenschutz,
                'data:font/woff2;base64,' + base64.b64encode(font).decode()))
 
@@ -257,8 +257,8 @@ def main():
 
     base = site['baseUrl']
     write(os.path.join(out, 'manifest.webmanifest'), json.dumps({
-        'name': 'Hielos – Eislaufen in Frankfurt',
-        'short_name': 'Hielos',
+        'name': 'Eis gude! – Eislaufen in Frankfurt',
+        'short_name': 'Eis gude!',
         'description': OG_DESCRIPTION,
         'lang': 'de',
         'start_url': './',

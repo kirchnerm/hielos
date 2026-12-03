@@ -1,11 +1,15 @@
-# Hielos
+# Eis gude!
 
-iOS-App (SwiftUI, ab iOS 17): Welche Eisflächen der Eissporthalle Frankfurt sind gerade für den
+iOS-App (SwiftUI, ab iOS 17), früher „Hielos“: Welche Eisflächen der Eissporthalle Frankfurt sind gerade für den
 öffentlichen Eislauf offen, wie lange noch, was ändert sich in der nächsten halben Stunde – und
 was ist heute/morgen/an einem Datum um eine bestimmte Uhrzeit offen.
 
 Daten: [hielos-data](https://github.com/kirchnerm/hielos-data) (`schedule.json` über GitHub Pages).
 Inoffiziell, ohne Gewähr.
+
+Der Name „Eis gude!“ steht überall, wo Nutzer ihn sehen (Homescreen, App Store, Wortmarke, Web).
+Intern heißt alles weiter „Hielos“: Bundle-ID `de.kirchnerm.hielos`, App Group, Targets, `HielosKit`,
+die Repos und die Daten-URL – sie umzubenennen würde TestFlight und App Store Connect brechen.
 
 ## Aufbau
 
@@ -53,12 +57,12 @@ in denen alle Flächen offen sind). Kein Framework, nur Python-Standardbibliothe
 - `web/static/` – Schrift (Nunito, OFL), Icons (aus dem App-Icon), Vorschaubild `og.png` (`web/tools/og.html`)
 
 ```sh
-python3 web/build.py           # nach build/web: index.html (Online-Version) und Hielos.html (eine Datei)
+python3 web/build.py           # nach build/web: index.html (Online-Version) und Eis-gude.html (eine Datei)
 web/tests/run.sh               # Logik-Tests (JavaScriptCore des Macs, kein Node nötig)
 ```
 
 Online geht sie über die Action in [hielos-data](https://github.com/kirchnerm/hielos-data), die bei jedem
-Lauf `python3 web/build.py --strict` mit dem frischen Plan ausführt. `Hielos.html` funktioniert per
+Lauf `python3 web/build.py --strict` mit dem frischen Plan ausführt. `Eis-gude.html` funktioniert per
 Doppelklick ohne Server: Plan, Grafiken und Schrift stecken drin, mit Netz holt sie den aktuellen Plan.
 Die Seite kennt `?jetzt=2026-12-04T16:50`, `?tab=1` und `?farbe=hell|dunkel` für Screenshots;
 der Klicktest steht in `web/tests/ui-test.html`. Icons nach einer Änderung am App-Icon neu skalieren:
