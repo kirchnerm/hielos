@@ -44,8 +44,11 @@ struct HielosApp: App {
                     break
                 }
             }
-            .onChange(of: store.schedule?.generated) {
+            .onChange(of: store.schedule?.generated, initial: true) {
                 Task { await notifications.reschedule() }
+                #if DEBUG
+                WidgetSnapshots.renderIfRequested(schedule: store.schedule)
+                #endif
             }
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {

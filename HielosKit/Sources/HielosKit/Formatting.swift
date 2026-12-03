@@ -75,6 +75,23 @@ public struct HielosFormat: Sendable {
         }
     }
 
+    /// Kurzform für Widgets: „bis 22:00“, „ab 17:45“, „morgen“, „Fr.“, „zu“, „–“.
+    public func short(_ state: AreaState, at now: Date) -> String {
+        switch state {
+        case .open(let until):
+            return "bis \(time(until))"
+        case .closed(let opensAt?) where calendar.isDate(opensAt, inSameDayAs: now):
+            return "ab \(time(opensAt))"
+        case .closed(let opensAt?):
+            let d = day(opensAt, relativeTo: now)
+            return d == "morgen" ? d : String(d.prefix(3))
+        case .closed(nil):
+            return "zu"
+        case .unknown:
+            return "–"
+        }
+    }
+
     /// „Außenfläche öffnet um 17:15 (in 20 Min.)“
     public func change(_ change: Change, at now: Date) -> String {
         let verb = change.kind == .opens ? "öffnet" : "schließt"

@@ -108,3 +108,24 @@ private func area(_ id: String) -> Area { schedule.areas.first { $0.id == id }! 
         #expect(plain(fmt.change(c, at: now)) == "Außenfläche öffnet um 17:00 (in 10 Min.)")
     }
 }
+
+@Suite struct Widget {
+    let now = t("2026-12-04 16:52")
+
+    @Test func shortTexts() {
+        #expect(schedule.status(at: now).map { fmt.short($0.state, at: now) }
+                == ["bis 17:00", "ab 18:15", "bis 22:30", "ab 17:00"])
+        #expect(fmt.short(.closed(opensAt: t("2026-12-05 09:00")), at: now) == "morgen")
+        #expect(fmt.short(.closed(opensAt: t("2026-12-07 09:00")), at: now) == "Mo.")
+        #expect(fmt.short(.closed(opensAt: nil), at: now) == "zu")
+        #expect(fmt.short(.unknown, at: now) == "–")
+    }
+
+    @Test func timelineDates() {
+        let d = WidgetTimeline.dates(for: schedule, from: now, horizon: 30 * 60, step: 5 * 60)
+        #expect(d.map(fmt.time) == ["16:52", "16:55", "17:00", "17:05", "17:10", "17:15", "17:20"])
+        // 18:15 (Kleine Halle) liegt außerhalb von 30 Min. -> nicht enthalten; 17:00 nur einmal
+        let long = WidgetTimeline.dates(for: schedule, from: t("2026-12-04 18:12"), horizon: 600, step: 3600)
+        #expect(long.map(fmt.time) == ["18:12", "18:15"])
+    }
+}

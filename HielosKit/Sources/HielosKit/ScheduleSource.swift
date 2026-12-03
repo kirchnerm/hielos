@@ -24,7 +24,18 @@ public struct ScheduleCache: Sendable {
         self.fileURL = fileURL
     }
 
-    /// Application Support/schedule.json (später: App-Group-Container, damit das Widget mitliest).
+    /// App Group, die App und Widget teilen.
+    public static let appGroup = "group.de.kirchnerm.hielos"
+
+    /// Gemeinsamer Speicher von App und Widget (App-Group-Container); ohne App Group: Application Support.
+    public static var shared: ScheduleCache {
+        if let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) {
+            return ScheduleCache(fileURL: dir.appendingPathComponent("schedule.json"))
+        }
+        return standard
+    }
+
+    /// Application Support/schedule.json der jeweiligen App bzw. Erweiterung.
     public static var standard: ScheduleCache {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return ScheduleCache(fileURL: dir.appendingPathComponent("schedule.json"))

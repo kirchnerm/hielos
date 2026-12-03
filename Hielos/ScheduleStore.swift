@@ -1,6 +1,7 @@
 import Foundation
 import HielosKit
 import Observation
+import WidgetKit
 
 /// Hält den aktuellen Plan: sofort aus dem Zwischenspeicher, dann frisch aus dem Netz.
 @MainActor @Observable
@@ -14,7 +15,7 @@ final class ScheduleStore {
 
     /// Nach dieser Zeit wird beim Öffnen der App neu geladen.
     private let maxAge: TimeInterval = 30 * 60
-    private let cache = ScheduleCache.standard
+    private let cache = ScheduleCache.shared
 
     init() {
         schedule = cache.load()
@@ -36,6 +37,7 @@ final class ScheduleStore {
             lastFetch = .now
             lastError = nil
             try? cache.save(data)
+            WidgetCenter.shared.reloadAllTimelines()
         } catch let error as ScheduleError {
             lastError = error.localizedDescription
         } catch {

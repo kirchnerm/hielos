@@ -7,32 +7,63 @@ options:
 packages:
   HielosKit:
     path: HielosKit
+settingGroups:
+  common:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
 targets:
   Hielos:
     type: application
     platform: iOS
-    sources: [Hielos]
+    sources: [Hielos, Shared]
+    dependencies:
+      - package: HielosKit
+      - target: HielosWidget
     info:
       path: Hielos/Info.plist
       properties:
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [de.kirchnerm.hielos.refresh]
-    dependencies:
-      - package: HielosKit
+    entitlements:
+      path: Hielos/Hielos.entitlements
+      properties:
+        com.apple.security.application-groups: [group.de.kirchnerm.hielos]
     settings:
+      groups: [common]
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.kirchnerm.hielos
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
-        GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Hielos
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        TARGETED_DEVICE_FAMILY: "1"
-        SWIFT_VERSION: "6.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+  HielosWidget:
+    type: app-extension
+    platform: iOS
+    sources: [HielosWidget, Shared]
+    dependencies:
+      - package: HielosKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: HielosWidget/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: HielosWidget/HielosWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.de.kirchnerm.hielos]
+    settings:
+      groups: [common]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.kirchnerm.hielos.widget
+        INFOPLIST_KEY_CFBundleDisplayName: Hielos
+        SKIP_INSTALL: YES
