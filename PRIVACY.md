@@ -5,7 +5,7 @@ und keine eingebundenen Dienste Dritter. Die App lädt nur den öffentlichen Eis
 
 ## Verantwortlich
 
-Manuel Kirchner
+Manuel Kirchner\
 E-Mail: kirchner.m@gmail.com
 
 ## Was die App tut

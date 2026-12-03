@@ -7,6 +7,7 @@
 Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
   Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
+  datenschutz/index.html   Datenschutzerklärung der iPhone-App (aus PRIVACY.md), Adresse für den App Store
   fonts/, icons/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
@@ -18,6 +19,7 @@ import datetime
 import html
 import json
 import os
+import re
 import shutil
 import sys
 import urllib.request
@@ -89,8 +91,71 @@ def legal(site, strict):
     email_html = ''.join('&#%d;' % ord(c) for c in email) if email else '<mark>[E-Mail fehlt]</mark>'
     values = {'NAME': value('name', 'Name'), 'STREET': value('street', 'Straße'),
               'CITY': value('postalCodeCity', 'PLZ Ort'), 'EMAIL': email_html,
-              'AS_OF': html.escape(site.get('legalAsOf', ''))}
+              'AS_OF': html.escape(site.get('legalAsOf', '')),
+              'APP_PRIVACY': html.escape(site['baseUrl'] + 'datenschutz/')}
     return fill(read(SRC, 'impressum.html'), values), fill(read(SRC, 'datenschutz.html'), values)
+
+
+# --- Datenschutzerklärung der App als eigene Seite (aus PRIVACY.md) --------------------------
+
+def inline_md(text):
+    text = html.escape(text, quote=False)
+    text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
+    text = re.sub(r'`(.+?)`', r'<code>\1</code>', text)
+    return re.sub(r'\[(.+?)\]\((https?://[^)\s]+)\)', r'<a href="\2" rel="noopener">\1</a>', text)
+
+
+def markdown(md):
+    """Genug Markdown für PRIVACY.md: Überschriften, Absätze, fett, Code, Links, Umbruch per Backslash."""
+    out = []
+    for block in re.split(r'\n\s*\n', md.strip()):
+        lines = block.strip().split('\n')
+        m = re.match(r'(#{1,3}) (.*)', lines[0])
+        if m and len(lines) == 1:
+            out.append('<h%d>%s</h%d>' % (len(m.group(1)), inline_md(m.group(2)), len(m.group(1))))
+        else:
+            # Zeilen fließen zusammen; ein Backslash am Zeilenende bricht um (wie bei GitHub).
+            text = ' '.join(inline_md(line.strip()) for line in lines)
+            out.append('<p>%s</p>' % text.replace('\\ ', '<br>'))
+    return '\n'.join(out)
+
+
+def app_privacy(site):
+    body = markdown(read(APP, 'PRIVACY.md'))
+    title = re.search(r'<h1>(.*?)</h1>', body).group(1)
+    return ('''<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<link rel="canonical" href="%sdatenschutz/">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<style>
+@font-face { font-family: Nunito; src: url(../fonts/nunito-latin.woff2) format("woff2"); font-weight: 200 1000; }
+:root { color-scheme: light dark; --ink: #0B1D3F; --bg: #EAF6FD; --card: #FFFFFF; --link: #10509A; }
+@media (prefers-color-scheme: dark) { :root { --ink: #EAF6FD; --bg: #0B1D3F; --card: #132B57; --link: #FFC93C; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Nunito, system-ui, sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+article { background: var(--card); border-radius: 22px; padding: 1.5rem 1.5rem 1rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+a { color: var(--link); }
+code { font-size: .9em; }
+.back { display: inline-block; margin-bottom: 1rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Eis gude!</a>
+<article>
+%s
+</article>
+</main>
+</body>
+</html>
+''' % (title, html.escape(site['baseUrl']), body))
 
 
 # --- Alle Zeiten als Text: für Suchmaschinen, Vorleser und Browser ohne JavaScript ----------
@@ -251,6 +316,8 @@ def main():
           page('standalone', raw, site, impressum, datenschutz,
                'data:font/woff2;base64,' + base64.b64encode(font).decode()))
 
+    write(os.path.join(out, 'datenschutz', 'index.html'), app_privacy(site))
+
     for folder in ('fonts', 'icons'):
         shutil.copytree(os.path.join(STATIC, folder), os.path.join(out, folder), dirs_exist_ok=True)
     shutil.copy(os.path.join(STATIC, 'og.png'), os.path.join(out, 'og.png'))
@@ -278,7 +345,8 @@ def main():
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           '  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>hourly</changefreq></url>\n'
-          '</urlset>\n' % (html.escape(base), version[:10]))
+          '  <url><loc>%sdatenschutz/</loc></url>\n'
+          '</urlset>\n' % (html.escape(base), version[:10], html.escape(base)))
 
     for name in sorted(os.listdir(out)):
         p = os.path.join(out, name)
