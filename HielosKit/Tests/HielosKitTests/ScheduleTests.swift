@@ -115,6 +115,8 @@ private func area(_ id: String) -> Area { schedule.areas.first { $0.id == id }! 
     @Test func changeText() {
         let c = schedule.changes(after: now, within: 1800)[1]
         #expect(plain(fmt.change(c, at: now)) == "Außenfläche öffnet um 17:00 (in 10 Min.)")
+        #expect(fmt.changeTitle(c) == "Außenfläche öffnet um 17:00")
+        #expect(plain(fmt.changeCountdown(c, at: now)) == "in 10 Min.")
     }
 }
 
@@ -136,5 +138,64 @@ private func area(_ id: String) -> Area { schedule.areas.first { $0.id == id }! 
         // 18:15 (Kleine Halle) liegt außerhalb von 30 Min. -> nicht enthalten; 17:00 nur einmal
         let long = WidgetTimeline.dates(for: schedule, from: t("2026-12-04 18:12"), horizon: 600, step: 3600)
         #expect(long.map(fmt.time) == ["18:12", "18:15"])
+    }
+}
+
+@Suite struct Moods {
+    @Test func perArea() {
+        let now = t("2026-12-04 16:30")
+        #expect(AreaState.open(until: t("2026-12-04 17:00")).mood(at: now) == .lastRound)
+        #expect(AreaState.open(until: t("2026-12-04 17:01")).mood(at: now) == .open)
+        #expect(AreaState.closed(opensAt: t("2026-12-04 17:00")).mood(at: now) == .soon)
+        #expect(AreaState.closed(opensAt: t("2026-12-04 17:01")).mood(at: now) == .closed)
+        #expect(AreaState.closed(opensAt: nil).mood(at: now) == .closed)
+        #expect(AreaState.unknown.mood(at: now) == .unknown)
+    }
+
+    @Test func wholeRink() {
+        // Do 03.12.: Große Halle 17:45–22:00, Kleine Halle 21:45–22:30, Außenring 09:00–22:00, Außenfläche 11:00–17:45
+        #expect(schedule.mood(at: t("2026-12-03 17:15")) == .open)       // Außenring noch lange offen
+        #expect(schedule.mood(at: t("2026-12-03 21:40")) == .lastRound)  // alles Offene schließt um 22:00
+        #expect(schedule.mood(at: t("2026-12-03 22:40")) == .closed)
+        #expect(schedule.mood(at: t("2026-12-04 08:40")) == .soon)       // um 09:00 geht es los
+        #expect(schedule.mood(at: t("2027-01-05 12:00")) == .unknown)
+    }
+
+    @Test func greetingsAndPills() {
+        #expect(fmt.greeting(.open) == "Eis gude!")
+        #expect(fmt.greeting(.soon) == "Gleich geht’s los.")
+        #expect(fmt.greeting(.closed) == "Alles zu.")
+        #expect(fmt.pill(.lastRound) == "Letzte Runde")
+        #expect(fmt.pill(.closed) == "Zu")
+    }
+
+    @Test func summaries() {
+        func summary(_ s: String) -> String { fmt.summary(schedule.status(at: t(s)), at: t(s)) }
+        #expect(summary("2026-12-03 17:15") == "2 von 4 Flächen sind offen.")
+        #expect(summary("2026-12-03 22:10") == "1 von 4 Flächen ist offen.")
+        #expect(summary("2026-12-04 11:30") == "Alle 4 Flächen sind offen.")
+        #expect(summary("2026-12-04 08:40") == "Ab 09:00 geht’s weiter.")
+        #expect(summary("2026-12-03 22:40") == "Morgen ab 09:00 geht’s weiter.")
+        // Mi 09.12. ist ganz zu: am Dienstagabend geht es erst übermorgen weiter
+        #expect(summary("2026-12-08 23:00") == "Do. 10.12. ab 09:00 geht’s weiter.")
+        #expect(summary("2026-12-27 23:30") == "Keine weitere Öffnung im Plan.")
+        #expect(summary("2027-01-05 12:00") == "Die Halle hat für diesen Tag noch nichts veröffentlicht.")
+    }
+
+    @Test func planDaySwitchesToTomorrowOnceTodayIsOver() {
+        #expect(schedule.planDay(at: t("2026-12-03 17:15")) == t("2026-12-03 00:00"))
+        #expect(schedule.planDay(at: t("2026-12-03 22:40")) == t("2026-12-04 00:00"))
+        #expect(schedule.planDay(at: t("2026-12-04 06:00")) == t("2026-12-04 00:00"))
+        // ganz geschlossener Tag: der Plan von morgen hilft mehr
+        #expect(schedule.planDay(at: t("2026-12-09 12:00")) == t("2026-12-10 00:00"))
+        // letzter Tag im Plan: es gibt kein Morgen
+        #expect(schedule.planDay(at: t("2026-12-27 23:30")) == t("2026-12-27 00:00"))
+    }
+
+    @Test func dayTitles() {
+        let now = t("2026-12-03 22:40")
+        #expect(fmt.dayTitle(now, relativeTo: now) == "Heute")
+        #expect(fmt.dayTitle(t("2026-12-04 00:00"), relativeTo: now) == "Morgen · Fr. 04.12.")
+        #expect(fmt.dayTitle(t("2026-12-07 00:00"), relativeTo: now) == "Mo. 07.12.")
     }
 }

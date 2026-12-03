@@ -25,6 +25,7 @@ struct HielosApp: App {
                     .tabItem { Label("Hinweise", systemImage: "bell") }
                     .tag(2)
             }
+            .fontDesign(.rounded)
             .environment(store)
             .environment(notifications)
             .task {

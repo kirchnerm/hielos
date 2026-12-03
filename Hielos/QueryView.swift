@@ -8,77 +8,78 @@ struct QueryView: View {
     enum DayChoice: Hashable { case today, tomorrow, other }
 
     @State private var dayChoice = DayChoice.today
-    @State private var otherDay = Date.now
-    @State private var time = Date.now
+    @State private var otherDay = AppClock.now()
+    @State private var time = AppClock.now()
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let schedule = store.schedule {
-                    content(schedule)
-                } else {
-                    NoScheduleView()
-                }
-            }
-            .navigationTitle("Abfrage")
+        if let schedule = store.schedule {
+            content(schedule)
+        } else {
+            NoScheduleView()
         }
     }
 
     private func content(_ schedule: Schedule) -> some View {
         let cal = schedule.calendar
         let format = HielosFormat(calendar: cal)
-        let now = Date.now
+        let now = AppClock.now()
         let moment = combine(day: selectedDay(now: now, calendar: cal), time: time, calendar: cal)
+        let status = schedule.status(at: moment, openFirst: true)
+        let mood = Mood.overall(status, at: moment)
 
-        return List {
-            Section {
-                Picker("Tag", selection: $dayChoice) {
-                    Text("Heute").tag(DayChoice.today)
-                    Text("Morgen").tag(DayChoice.tomorrow)
-                    Text("Datum").tag(DayChoice.other)
-                }
-                .pickerStyle(.segmented)
+        return Screen {
+            Text("Wann willst du\naufs Eis?")
+                .font(.brand(.largeTitle))
+                .padding(.horizontal, 6)
+                .padding(.top, 12)
+                .accessibilityAddTraits(.isHeader)
 
-                if dayChoice == .other {
-                    DatePicker("Datum", selection: $otherDay,
-                               in: dateRange(schedule), displayedComponents: .date)
+            VStack(spacing: 6) {
+                SegmentPicker(options: [DayChoice.today, .tomorrow, .other], selection: $dayChoice) { choice in
+                    switch choice {
+                    case .today: "Heute"
+                    case .tomorrow: "Morgen"
+                    case .other: "Datum"
+                    }
                 }
-                DatePicker("Uhrzeit", selection: $time, displayedComponents: .hourAndMinute)
+                Group {
+                    if dayChoice == .other {
+                        DatePicker("Datum", selection: $otherDay,
+                                   in: dateRange(schedule, now: now), displayedComponents: .date)
+                    }
+                    DatePicker("Uhrzeit", selection: $time, displayedComponents: .hourAndMinute)
+                }
+                .font(.brand(.callout, .bold))
+                .frame(minHeight: 44)
+                .padding(.leading, 10)
+                .padding(.trailing, 4)
             }
             .environment(\.timeZone, cal.timeZone)
+            .card(padding: EdgeInsets(top: 10, leading: 10, bottom: 8, trailing: 10))
+            .padding(.top, 16)
 
-            Section {
-                ForEach(schedule.status(at: moment, openFirst: true)) { status in
-                    AreaRow(status: status, now: moment, format: format)
-                }
-            } header: {
-                Text("\(format.date(moment)), \(format.time(moment)) Uhr")
-            }
+            HeroCard(dateLine: "\(format.date(moment)) · \(format.time(moment)) Uhr",
+                     mood: mood,
+                     greeting: format.greeting(mood),
+                     summary: format.summary(status, at: moment),
+                     cubitoSize: 136)
+                .padding(.top, 4)
 
+            // Für einen Tag ohne Plan sagt die Kopfkarte alles.
             if schedule.covers(moment) {
-                Section("Tagesplan") {
-                    ForEach(schedule.areas) { area in
-                        let intervals = schedule.intervals(for: area, onDayOf: moment)
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(area.name).font(.subheadline)
-                                Spacer()
-                                Text(intervals.isEmpty ? "geschlossen"
-                                     : intervals.map { "\(format.time($0.start))–\(format.time($0.end))" }
-                                        .joined(separator: ", "))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            DayBar(intervals: intervals, day: moment, calendar: cal, marker: moment)
-                        }
+                VStack(spacing: 10) {
+                    ForEach(status) { status in
+                        AreaCard(status: status, now: moment, format: format)
                     }
-                    HourScale()
                 }
+                .padding(.top, 14)
+
+                SectionTitle("Tagesplan")
+                DayPlan(schedule: schedule, day: moment, marker: moment, showsTimes: true)
+                    .card(padding: EdgeInsets(top: 16, leading: 16, bottom: 14, trailing: 16))
             }
 
-            Section {
-                SourceFooter(schedule: schedule, now: now)
-            }
+            SourceFooter(schedule: schedule, now: now)
         }
         .refreshable { await store.refresh() }
     }
@@ -97,9 +98,9 @@ struct QueryView: View {
         return calendar.date(bySettingHour: t.hour ?? 0, minute: t.minute ?? 0, second: 0, of: day) ?? day
     }
 
-    private func dateRange(_ schedule: Schedule) -> ClosedRange<Date> {
-        guard let first = schedule.firstDay, let last = schedule.lastDay else { return Date.now...Date.now }
+    private func dateRange(_ schedule: Schedule, now: Date) -> ClosedRange<Date> {
+        guard let first = schedule.firstDay, let last = schedule.lastDay else { return now...now }
         let end = schedule.calendar.date(byAdding: DateComponents(day: 1, second: -1), to: last) ?? last
-        return min(first, Date.now)...max(end, Date.now)
+        return min(first, now)...max(end, now)
     }
 }

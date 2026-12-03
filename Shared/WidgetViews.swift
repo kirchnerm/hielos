@@ -9,15 +9,17 @@ struct HielosEntry: TimelineEntry, Sendable {
 }
 
 struct HielosWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var environmentFamily
     let entry: HielosEntry
     /// Nur für Vorschaubilder; im Widget gilt die Größe aus der Umgebung.
     var familyOverride: WidgetFamily?
 
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
+
     var body: some View {
         Group {
             if let schedule = entry.schedule, schedule.covers(entry.date) {
-                switch familyOverride ?? family {
+                switch family {
                 case .accessoryRectangular:
                     LockScreenView(schedule: schedule, now: entry.date)
                 case .systemMedium:
@@ -26,41 +28,19 @@ struct HielosWidgetView: View {
                     SmallView(schedule: schedule, now: entry.date)
                 }
             } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("Hielos", systemImage: "snowflake").font(.headline)
-                    Text(entry.schedule == nil ? "Noch kein Plan geladen – App öffnen."
-                                               : "Für heute ist noch kein Plan online.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                NoPlanView(family: family, hasSchedule: entry.schedule != nil)
             }
         }
-        .containerBackground(.background, for: .widget)
+        .fontDesign(.rounded)
+        .containerBackground(for: .widget) { Self.background(for: family) }
     }
-}
 
-private func dotColor(_ state: AreaState) -> Color {
-    switch state {
-    case .open: .green
-    case .closed: .gray.opacity(0.5)
-    case .unknown: .orange
-    }
-}
-
-private struct Header: View {
-    let format: HielosFormat
-    let now: Date
-
-    var body: some View {
-        HStack {
-            Label("Eis", systemImage: "snowflake")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color.accentColor)
-            Spacer()
-            Text(format.time(now))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+    /// Klein: Karte wie in der App. Mittel: Nachtblau, die Bühne für Cubito. Sperrbildschirm: nichts.
+    static func background(for family: WidgetFamily) -> Color {
+        switch family {
+        case .systemMedium: Brand.nacht
+        case .accessoryRectangular: .clear
+        default: Brand.card
         }
     }
 }
@@ -72,61 +52,103 @@ private struct SmallView: View {
 
     var body: some View {
         let format = HielosFormat(calendar: schedule.calendar)
-        VStack(alignment: .leading, spacing: 5) {
-            Header(format: format, now: now)
-            ForEach(schedule.status(at: now, openFirst: true)) { status in
-                HStack(spacing: 5) {
-                    Circle().fill(dotColor(status.state)).frame(width: 7, height: 7)
-                    Text(status.area.name)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Spacer(minLength: 2)
-                    Text(format.short(status.state, at: now))
-                        .foregroundStyle(status.state.isOpen ? .primary : .secondary)
-                        .monospacedDigit()
-                }
-                .font(.caption2)
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(alignment: .center) {
+                Image("Wordmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 18)
+                    .accessibilityLabel("Hielos")
+                Spacer()
+                Text(format.time(now))
+                    .font(.brand(.caption2, .bold))
+                    .foregroundStyle(Brand.inkSoft)
             }
+            VStack(spacing: 7) {
+                ForEach(schedule.status(at: now, openFirst: true)) { status in
+                    HStack(spacing: 5) {
+                        StatusDot(isOpen: status.state.isOpen, size: 7)
+                        Text(status.area.name)
+                            .fontWeight(.heavy)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        Text(format.short(status.state, at: now))
+                            .fontWeight(.bold)
+                            .foregroundStyle(status.state.isOpen ? Brand.ink : Brand.inkSoft)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .font(.brand(.caption2))
+            .monospacedDigit()
         }
+        .foregroundStyle(Brand.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
-/// Mittel: Restzeit bzw. nächste Öffnung, darunter die nächste Änderung.
+/// Mittel: Cubito, sein Gruß, alle Flächen und die nächste Änderung.
 private struct MediumView: View {
     let schedule: Schedule
     let now: Date
 
     var body: some View {
         let format = HielosFormat(calendar: schedule.calendar)
+        let status = schedule.status(at: now, openFirst: true)
+        let mood = Mood.overall(status, at: now)
         let next = schedule.changes(after: now, within: 12 * 3600).first
-        VStack(alignment: .leading, spacing: 4) {
-            Header(format: format, now: now)
-            ForEach(schedule.status(at: now, openFirst: true)) { status in
-                HStack(spacing: 6) {
-                    Circle().fill(dotColor(status.state)).frame(width: 7, height: 7)
-                    Text(status.area.name)
-                        .frame(width: 92, alignment: .leading)
-                    Text(format.detail(status.state, at: now))
-                        .foregroundStyle(.secondary)
+        HStack(alignment: .center, spacing: 8) {
+            Cubito(mood: mood)
+                .frame(width: 112, height: 112)
+                .padding(.leading, -8)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(format.greeting(mood))
+                        .font(.brand(.title3))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(mood == .open || mood == .lastRound ? Brand.flutlicht : Brand.onNight)
+                    Spacer(minLength: 4)
+                    Text(format.time(now))
+                        .font(.brand(.caption2, .bold))
+                        .foregroundStyle(Brand.onNightSoft)
                 }
-                .font(.caption)
-            }
-            if let next {
-                Text(format.change(next, at: now))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                VStack(spacing: 4) {
+                    ForEach(status) { status in
+                        HStack(spacing: 6) {
+                            StatusDot(isOpen: status.state.isOpen)
+                            Text(status.area.name)
+                                .fontWeight(.heavy)
+                                .lineLimit(1)
+                            Spacer(minLength: 2)
+                            Text(format.short(status.state, at: now))
+                                .fontWeight(status.state.isOpen ? .heavy : .bold)
+                                .foregroundStyle(status.state.isOpen ? Brand.flutlicht : Brand.onNightSoft)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .font(.brand(.caption))
+                .monospacedDigit()
+                if let next {
+                    Text(format.change(next, at: now))
+                        .font(.brand(.caption2, .bold))
+                        .foregroundStyle(Brand.onNightSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .foregroundStyle(Brand.onNight)
+        .environment(\.colorScheme, .dark)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-/// Sperrbildschirm: was offen ist, und was als Nächstes öffnet.
+/// Sperrbildschirm: was offen ist, und was als Nächstes öffnet. Einfarbig, ohne Cubito.
 private struct LockScreenView: View {
     let schedule: Schedule
     let now: Date
@@ -137,9 +159,15 @@ private struct LockScreenView: View {
         let open = status.filter { $0.state.isOpen }
         let nextOpening = schedule.changes(after: now, within: 24 * 3600).first { $0.kind == .opens }
         VStack(alignment: .leading, spacing: 1) {
-            Label(open.isEmpty ? "Alles zu" : "\(open.count) von \(status.count) offen",
-                  systemImage: "snowflake")
-                .font(.headline)
+            HStack(spacing: 6) {
+                // Der gekippte Würfel aus der Wortmarke.
+                RoundedRectangle(cornerRadius: 2.5)
+                    .frame(width: 9, height: 9)
+                    .rotationEffect(.degrees(-12))
+                    .accessibilityHidden(true)
+                Text(open.isEmpty ? "Alles zu" : "\(open.count) von \(status.count) offen")
+            }
+            .font(.headline)
             if !open.isEmpty {
                 Text(open.map { shortName($0.area) }.joined(separator: ", "))
                     .lineLimit(1)
@@ -160,6 +188,54 @@ private struct LockScreenView: View {
         case "aussenring": "Ring"
         case "aussenflaeche": "Außenfl."
         default: area.name
+        }
+    }
+}
+
+/// Kein Plan geladen oder für heute keiner online.
+private struct NoPlanView: View {
+    let family: WidgetFamily
+    let hasSchedule: Bool
+
+    var body: some View {
+        let text = hasSchedule ? "Für heute ist noch kein Plan online." : "Noch kein Plan geladen – App öffnen."
+        switch family {
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Kein Plan").font(.headline)
+                Text(text).font(.caption)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .systemMedium:
+            HStack(spacing: 8) {
+                Cubito(mood: .unknown)
+                    .frame(width: 112, height: 112)
+                    .padding(.leading, -8)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Kein Plan.")
+                        .font(.brand(.title3))
+                    Text(text)
+                        .font(.brand(.caption, .bold))
+                        .foregroundStyle(Brand.onNightSoft)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Brand.onNight)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Image("Wordmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 18)
+                    .accessibilityLabel("Hielos")
+                Text("Kein Plan.")
+                    .font(.brand(.headline, .heavy))
+                Text(text)
+                    .font(.brand(.caption))
+                    .foregroundStyle(Brand.inkSoft)
+            }
+            .foregroundStyle(Brand.ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }

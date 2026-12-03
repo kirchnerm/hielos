@@ -48,12 +48,13 @@ public enum NotificationPlanner {
                 guard fireDate > now else { continue }
                 let title: String
                 let body: String
+                // Uhrzeit zuerst; Cubito bekommt höchstens einen Nachsatz.
                 if lead == 0 {
-                    title = "\(area.name) ist jetzt offen"
-                    body = "Öffentlicher Eislauf bis \(format.time(opening.end)) Uhr."
+                    title = "Eis gude! \(area.name) ist offen."
+                    body = "Eislauf bis \(format.time(opening.end)) Uhr."
                 } else {
                     title = "\(area.name) öffnet in \(format.duration(from: fireDate, to: opening.start))"
-                    body = "Öffentlicher Eislauf von \(format.time(opening.start)) bis \(format.time(opening.end)) Uhr."
+                    body = "Eislauf von \(format.time(opening.start)) bis \(format.time(opening.end)) Uhr. Kufen schnüren!"
                 }
                 result.append(PlannedNotification(
                     id: "open-\(area.id)-\(Int(opening.start.timeIntervalSince1970))",

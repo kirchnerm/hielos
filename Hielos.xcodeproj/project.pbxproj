@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		225DCB656C31B4C1375E086B /* AreaGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F8D7CE261E63C49678840E /* AreaGlyph.swift */; };
+		237A316C3AD5CC8BDB4DE947 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F877DBFB9208C27CE3F0EA7 /* Brand.swift */; };
 		29B0A53331012455CE98F097 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF72EF958739EF8046E1FA88 /* WidgetKit.framework */; };
 		2A5C7376B3FC20617AF593F3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EABC44CDB86B0B456522B0AF /* SwiftUI.framework */; };
 		2EA0142F501441D9722D9413 /* HintsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E7A5F27F4B97A8040C003C /* HintsView.swift */; };
@@ -16,14 +18,19 @@
 		5C476FE3E62A6DC193AE298E /* HielosWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F2946860626D7E80A7A714F0 /* HielosWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		66F08438D7528890FC8C41A6 /* HielosApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661BEE298157A72458544776 /* HielosApp.swift */; };
 		6916DD4F8D6C803FF293857A /* HielosKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8C74DD92BC300524F2794965 /* HielosKit */; };
+		6AC66A340411FD62A32E927C /* AppClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7278D6ECBA6C4CF309F5CF6 /* AppClock.swift */; };
 		6F12B80A8858FF2BA5F90B7B /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11FA9253671A2A886001949F /* WidgetViews.swift */; };
 		77E4FD37FA006A41CFFB7213 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11FA9253671A2A886001949F /* WidgetViews.swift */; };
 		79716D476ECD4F4CE511B781 /* BackgroundRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AAB7D5544E2E8A8F018DCB9 /* BackgroundRefresh.swift */; };
+		828D241D80C57E425C061D53 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F877DBFB9208C27CE3F0EA7 /* Brand.swift */; };
+		833674DF7C27A831D0C50DA0 /* Brand.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4157759F3A784584DEE5AE3 /* Brand.xcassets */; };
 		889711D5074F00AE70E6B242 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D59DE7A4382CD3570220D64 /* NotificationManager.swift */; };
 		892E3DDE1D16D3DA3D9B953A /* HielosWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE47062DF8E7E76F20BF0C9 /* HielosWidget.swift */; };
+		8D0FC50D67EEE6EF20C3F1AC /* DayPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEAEAB8C722A0FC627111C4 /* DayPlan.swift */; };
 		A0C6E2E0E123A8CC00635FC5 /* NowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25818A58DB1741814BDA216A /* NowView.swift */; };
 		A303122583258B12B766A371 /* WidgetSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = A826AAE475218489A3323915 /* WidgetSnapshots.swift */; };
 		A82AD4F81A1C50273BD63A75 /* QueryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140D7476D5E3DF13FCBE4BF1 /* QueryView.swift */; };
+		B7F0DF719F7B95A8F9CF6F96 /* Brand.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4157759F3A784584DEE5AE3 /* Brand.xcassets */; };
 		C7F46688ACC2EFD0A3233590 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BBF37E125419B42BC311F6B /* Components.swift */; };
 /* End PBXBuildFile section */
 
@@ -58,17 +65,22 @@
 		25818A58DB1741814BDA216A /* NowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowView.swift; sourceTree = "<group>"; };
 		38166EBA56B600FB0B91DB0C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3AAB7D5544E2E8A8F018DCB9 /* BackgroundRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefresh.swift; sourceTree = "<group>"; };
+		3BEAEAB8C722A0FC627111C4 /* DayPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPlan.swift; sourceTree = "<group>"; };
 		44E7A5F27F4B97A8040C003C /* HintsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HintsView.swift; sourceTree = "<group>"; };
+		46F8D7CE261E63C49678840E /* AreaGlyph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaGlyph.swift; sourceTree = "<group>"; };
 		5D59DE7A4382CD3570220D64 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		629F16102AAC857163D73038 /* HielosKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HielosKit; path = HielosKit; sourceTree = SOURCE_ROOT; };
 		661BEE298157A72458544776 /* HielosApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HielosApp.swift; sourceTree = "<group>"; };
 		73EB8B76F70D786FBDA61F91 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		789FF340262BA78A0ED1C89A /* HielosWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HielosWidget.entitlements; sourceTree = "<group>"; };
 		8547BC49FB6491BB6F6D6A44 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8F877DBFB9208C27CE3F0EA7 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		A826AAE475218489A3323915 /* WidgetSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshots.swift; sourceTree = "<group>"; };
 		C4C842BF570E9A7D77A05C2C /* ScheduleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleStore.swift; sourceTree = "<group>"; };
 		C6728FE51CCDD309579829B1 /* Hielos.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Hielos.entitlements; sourceTree = "<group>"; };
 		CBE025CE4D1EB9D73794C796 /* Hielos.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hielos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D7278D6ECBA6C4CF309F5CF6 /* AppClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppClock.swift; sourceTree = "<group>"; };
+		E4157759F3A784584DEE5AE3 /* Brand.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Brand.xcassets; sourceTree = "<group>"; };
 		EABC44CDB86B0B456522B0AF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		F2946860626D7E80A7A714F0 /* HielosWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HielosWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBE47062DF8E7E76F20BF0C9 /* HielosWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HielosWidget.swift; sourceTree = "<group>"; };
@@ -119,6 +131,8 @@
 		61D6DCBA271EA7B07579826C /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				8F877DBFB9208C27CE3F0EA7 /* Brand.swift */,
+				E4157759F3A784584DEE5AE3 /* Brand.xcassets */,
 				11FA9253671A2A886001949F /* WidgetViews.swift */,
 			);
 			path = Shared;
@@ -127,9 +141,12 @@
 		6996168A545D5FA862B86168 /* Hielos */ = {
 			isa = PBXGroup;
 			children = (
+				D7278D6ECBA6C4CF309F5CF6 /* AppClock.swift */,
+				46F8D7CE261E63C49678840E /* AreaGlyph.swift */,
 				73EB8B76F70D786FBDA61F91 /* Assets.xcassets */,
 				3AAB7D5544E2E8A8F018DCB9 /* BackgroundRefresh.swift */,
 				1BBF37E125419B42BC311F6B /* Components.swift */,
+				3BEAEAB8C722A0FC627111C4 /* DayPlan.swift */,
 				C6728FE51CCDD309579829B1 /* Hielos.entitlements */,
 				661BEE298157A72458544776 /* HielosApp.swift */,
 				44E7A5F27F4B97A8040C003C /* HintsView.swift */,
@@ -202,6 +219,7 @@
 			buildConfigurationList = 47F5DD822316DC1786CE0A67 /* Build configuration list for PBXNativeTarget "HielosWidget" */;
 			buildPhases = (
 				6E43F1ECA455A359EEEEC3A7 /* Sources */,
+				EBFE90FE79D02ED705F72057 /* Resources */,
 				BDD5D8474F5D066A2255F763 /* Frameworks */,
 			);
 			buildRules = (
@@ -264,6 +282,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				4279D62F2C61A039169EEC41 /* Assets.xcassets in Resources */,
+				833674DF7C27A831D0C50DA0 /* Brand.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBFE90FE79D02ED705F72057 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7F0DF719F7B95A8F9CF6F96 /* Brand.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,6 +301,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				828D241D80C57E425C061D53 /* Brand.swift in Sources */,
 				892E3DDE1D16D3DA3D9B953A /* HielosWidget.swift in Sources */,
 				6F12B80A8858FF2BA5F90B7B /* WidgetViews.swift in Sources */,
 			);
@@ -283,8 +311,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6AC66A340411FD62A32E927C /* AppClock.swift in Sources */,
+				225DCB656C31B4C1375E086B /* AreaGlyph.swift in Sources */,
 				79716D476ECD4F4CE511B781 /* BackgroundRefresh.swift in Sources */,
+				237A316C3AD5CC8BDB4DE947 /* Brand.swift in Sources */,
 				C7F46688ACC2EFD0A3233590 /* Components.swift in Sources */,
+				8D0FC50D67EEE6EF20C3F1AC /* DayPlan.swift in Sources */,
 				66F08438D7528890FC8C41A6 /* HielosApp.swift in Sources */,
 				2EA0142F501441D9722D9413 /* HintsView.swift in Sources */,
 				889711D5074F00AE70E6B242 /* NotificationManager.swift in Sources */,

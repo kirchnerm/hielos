@@ -29,7 +29,7 @@ private func plain(_ s: String) -> String { s.replacingOccurrences(of: "\u{00A0}
             now: t("2026-12-04 08:00"))
         #expect(p.prefix(2).map { fmt.time($0.fireDate) } == ["08:30", "16:30"])
         #expect(plain(p[1].title) == "Außenfläche öffnet in 30 Min.")
-        #expect(p[1].body == "Öffentlicher Eislauf von 17:00 bis 22:30 Uhr.")
+        #expect(p[1].body == "Eislauf von 17:00 bis 22:30 Uhr. Kufen schnüren!")
         #expect(p.allSatisfy { $0.area.id == "aussenflaeche" })
     }
 
@@ -38,8 +38,8 @@ private func plain(_ s: String) -> String { s.replacingOccurrences(of: "\u{00A0}
             schedule, settings: .init(areaIds: ["kleine-halle"], leadMinutes: 0),
             now: t("2026-12-04 12:00"))
         #expect(fmt.time(p[0].fireDate) == "18:15")
-        #expect(p[0].title == "Kleine Halle ist jetzt offen")
-        #expect(p[0].body == "Öffentlicher Eislauf bis 22:30 Uhr.")
+        #expect(p[0].title == "Eis gude! Kleine Halle ist offen.")
+        #expect(p[0].body == "Eislauf bis 22:30 Uhr.")
     }
 
     @Test func passedReminderIsSkipped() {

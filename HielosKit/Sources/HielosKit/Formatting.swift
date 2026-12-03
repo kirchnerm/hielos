@@ -51,12 +51,63 @@ public struct HielosFormat: Sendable {
         }
     }
 
-    public func headline(_ state: AreaState) -> String {
-        switch state {
+    /// „Heute“, „Morgen · Fr. 04.12.“ oder „Mo. 07.12.“ – Überschrift über einem Tagesplan.
+    public func dayTitle(_ date: Date, relativeTo now: Date) -> String {
+        switch day(date, relativeTo: now) {
+        case "heute": "Heute"
+        case "morgen": "Morgen · \(self.date(date))"
+        case let other: other
+        }
+    }
+
+    /// Kurzwort für die Statuspille.
+    public func pill(_ mood: Mood) -> String {
+        switch mood {
         case .open: "Offen"
-        case .closed: "Geschlossen"
+        case .lastRound: "Letzte Runde"
+        case .soon: "Gleich"
+        case .closed: "Zu"
         case .unknown: "Kein Plan"
         }
+    }
+
+    /// Cubitos Gruß in der Kopfzeile.
+    public func greeting(_ mood: Mood) -> String {
+        switch mood {
+        case .open: "Eis gude!"
+        case .lastRound: "Letzte Runde!"
+        case .soon: "Gleich geht’s los."
+        case .closed: "Alles zu."
+        case .unknown: "Kein Plan."
+        }
+    }
+
+    /// Ein Satz zur Lage: „2 von 4 Flächen sind offen.“ bzw. wann es weitergeht.
+    public func summary(_ status: [AreaStatus], at now: Date) -> String {
+        let open = status.filter { $0.state.isOpen }.count
+        switch open {
+        case status.count where open > 1:
+            return "Alle \(open) Flächen sind offen."
+        case 1 where status.count == 1:
+            return "Die Fläche ist offen."
+        case 1:
+            return "1 von \(status.count) Flächen ist offen."
+        case 2...:
+            return "\(open) von \(status.count) Flächen sind offen."
+        default:
+            break
+        }
+        guard status.contains(where: { $0.state != .unknown }) else {
+            return "Die Halle hat für diesen Tag noch nichts veröffentlicht."
+        }
+        let next = status.compactMap { status -> Date? in
+            if case .closed(let opensAt?) = status.state { return opensAt }
+            return nil
+        }.min()
+        guard let next else { return "Keine weitere Öffnung im Plan." }
+        if calendar.isDate(next, inSameDayAs: now) { return "Ab \(time(next)) geht’s weiter." }
+        let day = self.day(next, relativeTo: now)
+        return "\(day.prefix(1).uppercased())\(day.dropFirst()) ab \(time(next)) geht’s weiter."
     }
 
     /// Erklärung zum Zustand, z. B. „noch 2 Std. 15 Min. · bis 17:00“.
@@ -92,9 +143,19 @@ public struct HielosFormat: Sendable {
         }
     }
 
+    /// „Außenfläche öffnet um 17:15“
+    public func changeTitle(_ change: Change) -> String {
+        let verb = change.kind == .opens ? "öffnet" : "schließt"
+        return "\(change.area.name) \(verb) um \(time(change.date))"
+    }
+
+    /// „in 20 Min.“
+    public func changeCountdown(_ change: Change, at now: Date) -> String {
+        "in \(duration(from: now, to: change.date))"
+    }
+
     /// „Außenfläche öffnet um 17:15 (in 20 Min.)“
     public func change(_ change: Change, at now: Date) -> String {
-        let verb = change.kind == .opens ? "öffnet" : "schließt"
-        return "\(change.area.name) \(verb) um \(time(change.date)) (in \(duration(from: now, to: change.date)))"
+        "\(changeTitle(change)) (\(changeCountdown(change, at: now)))"
     }
 }
