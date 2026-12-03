@@ -10,6 +10,7 @@ struct QueryView: View {
     @State private var dayChoice = DayChoice.today
     @State private var otherDay = AppClock.now()
     @State private var time = AppClock.now()
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 34
 
     var body: some View {
         if let schedule = store.schedule {
@@ -28,11 +29,17 @@ struct QueryView: View {
         let mood = Mood.overall(status, at: moment)
 
         return Screen {
-            Text("Wann willst du\naufs Eis?")
-                .font(.brand(.largeTitle))
-                .padding(.horizontal, 6)
-                .padding(.top, 12)
-                .accessibilityAddTraits(.isHeader)
+            // Eine Zeile, solange sie passt – dafür darf die Schrift etwas kleiner werden
+            // (34 → 32 → 30 pt, je nach Breite). Bei sehr großer Schrift zwei Zeilen.
+            ViewThatFits(in: .horizontal) {
+                title("Wann willst du aufs Eis?", scale: 1)
+                title("Wann willst du aufs Eis?", scale: 0.94)
+                title("Wann willst du aufs Eis?", scale: 0.88)
+                title("Wann willst du\naufs Eis?", scale: 1)
+            }
+            .padding(.horizontal, 6)
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 6) {
                 SegmentPicker(options: [DayChoice.today, .tomorrow, .other], selection: $dayChoice) { choice in
@@ -82,6 +89,12 @@ struct QueryView: View {
             SourceFooter(schedule: schedule, now: now)
         }
         .refreshable { await store.refresh() }
+    }
+
+    private func title(_ text: String, scale: CGFloat) -> some View {
+        Text(text)
+            .font(.system(size: titleSize * scale, weight: .semibold, design: .rounded))
+            .lineLimit(text.contains("\n") ? 2 : 1)
     }
 
     private func selectedDay(now: Date, calendar: Calendar) -> Date {
