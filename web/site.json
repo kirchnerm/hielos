@@ -1,6 +1,6 @@
 {
-  "baseUrl": "https://kirchnerm.github.io/hielos-data/",
-  "scheduleUrl": "https://kirchnerm.github.io/hielos-data/schedule.json",
+  "baseUrl": "https://eisgude.de/",
+  "scheduleUrl": "https://eisgude.de/schedule.json",
   "operator": {
     "name": "Manuel Kirchner",
     "street": "Schloßstr. 87",
