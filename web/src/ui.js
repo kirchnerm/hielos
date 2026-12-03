@@ -1,5 +1,6 @@
 // Hielos – Oberfläche der Web-App. Baut die Ansichten der iOS-App nach (Jetzt, Abfrage) und ersetzt
-// „Hinweise“ durch „Woche“. Auf breiten Bildschirmen stehen alle drei nebeneinander.
+// „Hinweise“ durch „Woche“. Breit stehen „Jetzt“ (links, bleibt stehen) und „Woche“ nebeneinander;
+// die Abfrage steckt dort in der Woche: Ein Klick in einen Tag zeigt links, was dann offen ist.
 /* global Hielos */
 (function () {
   'use strict';
@@ -24,6 +25,7 @@
     schedule: null, error: null, loading: false, lastFetch: 0,
     tab: 0, scroll: [0, 0, 0],
     query: { choice: 'today', day: null, time: null },
+    pinned: false,  // breit: Links steht der gewählte Zeitpunkt statt „Jetzt“.
     week: null
   };
 
@@ -44,7 +46,7 @@
     });
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function wide() { return window.matchMedia('(min-width: 760px)').matches; }
+  function wide() { return window.matchMedia('(min-width: 900px)').matches; }
 
   // --- Zeichen ----------------------------------------------------------------------------
   function cubito(mood) {
@@ -203,6 +205,7 @@
   function renderNow(at) {
     var s = st.schedule;
     if (!s) return noSchedule();
+    if (st.pinned && wide()) return renderPicked(at);
     var fmt = new H.Format(s.calendar);
     var status = H.status(s, at, true), mood = H.overallMood(status, at);
     var soon = H.changes(s, at, H.WINDOW), day = H.planDay(s, at);
@@ -212,16 +215,26 @@
     if (mood !== 'unknown') {
       html += areaList(status, at, fmt);
       html += sectionTitle('Nächste 30 Minuten') + changeRows(soon, at, fmt);
-      // Breit ist Platz für den Rest des Tages – ohne zu wiederholen, was schon oben steht.
-      var later = H.restOfDay(s, at).filter(function (c) { return c.date > at + H.WINDOW; });
-      if (later.length) {
-        html += '<div class="wide-only">' + sectionTitle('Später heute') + changeRows(later, at, fmt) + '</div>';
-      }
     }
+    // Breit steht der Tag schon in der Woche daneben.
     if (H.covers(s, day)) {
-      html += sectionTitle(fmt.dayTitle(day, at)) + '<div class="card" style="padding:0">' + dayPlan(s, day, at, false) + '</div>';
+      html += '<div class="narrow-only">' + sectionTitle(fmt.dayTitle(day, at)) +
+        '<div class="card" style="padding:0">' + dayPlan(s, day, at, false) + '</div></div>';
     }
     return html + sourceFooter(s, at);
+  }
+
+  /** Breit, links: der in der Woche gewählte Zeitpunkt – aufgebaut wie „Jetzt“. */
+  function renderPicked(at) {
+    var s = st.schedule, fmt = new H.Format(s.calendar), moment = queryMoment(s, at);
+    var status = H.status(s, moment, true), mood = H.overallMood(status, moment);
+    var html = '<h2 class="visually-hidden">Gewählter Zeitpunkt</h2>' +
+      hero(fmt.date(moment) + ' · ' + fmt.time(moment) + ' Uhr', mood, fmt, fmt.summary(status, moment));
+    if (mood !== 'unknown') {
+      html += areaList(status, moment, fmt) +
+        sectionTitle('In den 30 Minuten danach') + changeRows(H.changes(s, moment, H.WINDOW), moment, fmt);
+    }
+    return html + '<button class="button back-now" type="button" data-action="now">Zurück zu jetzt</button>';
   }
 
   // --- Abfrage ----------------------------------------------------------------------------
@@ -269,6 +282,7 @@
     var s = st.schedule, cal = s.calendar, fmt = new H.Format(cal), weeks = H.weekList(s);
     if (!weeks.length) return '<h2 class="big-title">Wochenplan</h2>' + sourceFooter(s, at);
     var today = cal.dayKey(at);
+    var picked = st.pinned && wide() ? queryMoment(s, at) : null, pickedKey = picked && cal.dayKey(picked);
     if (st.week === null || st.week >= weeks.length) {
       st.week = 0;
       weeks.forEach(function (w, i) { if (w.start <= today && today <= w.end) st.week = i; });
@@ -285,16 +299,20 @@
       '<button class="round-btn" type="button" data-week="1" aria-label="Nächste Woche"' + (st.week === weeks.length - 1 ? ' disabled' : '') + '>' + chevron(1) + '</button></div>';
     html += '<div class="week-days">';
     w.days.forEach(function (day) {
-      var key = cal.dayKey(day), isToday = key === today;
+      var key = cal.dayKey(day), isToday = key === today, isPicked = key === pickedKey;
       var title = isToday ? 'Heute · ' + fmt.date(day) : cal.daysBetween(at, day) === 1 ? 'Morgen · ' + fmt.date(day) : fmt.date(day);
-      html += '<div class="day' + (isToday ? ' today' : '') + '">' + sectionTitle(title, 'h3');
+      // Breit beginnt die laufende Woche bei heute (CSS blendet vergangene Tage aus).
+      var past = key < today && w.start <= today && today <= w.end && !isPicked;
+      html += '<div class="day' + (isToday ? ' today' : '') + (past ? ' past' : '') + '">' + sectionTitle(title, 'h3');
       if (!H.covers(s, day)) {
         html += '<div class="card"><p class="quiet">Für diesen Tag ist noch kein Plan online.</p></div></div>';
         return;
       }
       var any = s.areas.some(function (a) { return H.intervalsOnDay(s, a, day).length; });
-      html += '<button type="button" class="card day-card" data-day="' + key + '" aria-label="' + esc(fmt.date(day)) + ' in der Abfrage öffnen">' +
-        dayPlan(s, day, isToday ? at : null, true) +
+      var marker = isPicked ? picked : isToday && !picked ? at : null;
+      html += '<button type="button" class="card day-card' + (isPicked ? ' picked' : '') + '" data-day="' + key + '" aria-label="' + esc(fmt.date(day)) +
+        (wide() ? ' auswählen' : ' in der Abfrage öffnen') + '"' + (isPicked ? ' aria-current="date"' : '') + '>' +
+        dayPlan(s, day, marker, true) +
         (any ? allOpenLine(s, day, fmt) : '<div class="all-open">Kein öffentlicher Eislauf.</div>') + '</button></div>';
     });
     html += '</div>';
@@ -322,11 +340,75 @@
       document.getElementById('query-result').innerHTML = renderQueryResult(at);
       w.innerHTML = renderWeek(at);
       placeAllTimes();
+      syncWeekTools(at);
       var foot = document.getElementById('wide-footer');
       if (foot) foot.innerHTML = sourceFooter(st.schedule, at).replace('class="source-footer"', 'class="source-footer-inner"') + aboutText();
     }
     app.setAttribute('data-ready', '');
     fitDetails();
+    stickNow();
+  }
+
+  /** Breit: Links bleibt stehen; ist die Spalte höher als das Fenster, erst wenn ihr Ende sichtbar ist. */
+  function stickNow() {
+    var el = document.getElementById('jetzt');
+    el.style.top = wide() ? Math.min(16, window.innerHeight - el.offsetHeight - 16) + 'px' : '';
+  }
+
+  // --- Breit: Zeitpunkt über der Woche ----------------------------------------------------
+  var toolsBuiltFor = null;
+  function syncWeekTools(at) {
+    var box = document.getElementById('week-tools'), s = st.schedule;
+    if (!box || !s) return;
+    var cal = s.calendar, fmt = new H.Format(cal);
+    if (toolsBuiltFor !== s) {
+      var today = cal.dayKey(at);
+      var min = s.dayKeys.length && s.dayKeys[0] < today ? s.dayKeys[0] : today;
+      var max = s.dayKeys.length && s.dayKeys[s.dayKeys.length - 1] > today ? s.dayKeys[s.dayKeys.length - 1] : today;
+      box.innerHTML = '<h2 class="big-title">Wochenplan</h2>' +
+        '<div class="when" role="group" aria-label="Zeitpunkt wählen">' +
+        '<input type="date" id="w-day" aria-label="Datum" min="' + min + '" max="' + max + '">' +
+        '<input type="time" id="w-time" aria-label="Uhrzeit" step="300">' +
+        '<button type="button" class="now-btn" data-action="now">Jetzt</button></div>' +
+        '<p class="when-hint">Klick in einen Tag: Links steht, was dann offen ist.</p>';
+      toolsBuiltFor = s;
+    }
+    var moment = st.pinned ? queryMoment(s, at) : at;
+    var d = document.getElementById('w-day'), t = document.getElementById('w-time');
+    if (document.activeElement !== d) d.value = cal.dayKey(moment);
+    if (document.activeElement !== t) t.value = fmt.time(moment);
+    box.querySelector('.now-btn').hidden = !st.pinned;
+  }
+
+  /** Breit: Tag (und Uhrzeit) wählen – links erscheint der Zeitpunkt, die Woche springt mit. */
+  function pick(key, time) {
+    var s = st.schedule, cal = s.calendar, at = now(), diff = cal.daysBetween(at, cal.fromKey(key));
+    st.query.choice = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'other';
+    st.query.day = key;
+    if (time) st.query.time = time;
+    st.pinned = true;
+    H.weekList(s).forEach(function (w, i) { if (w.start <= key && key <= w.end) st.week = i; });
+    syncQueryControls();
+    render();
+  }
+
+  function unpin() {
+    if (!st.pinned) return;
+    st.pinned = false;
+    st.query = { choice: 'today', day: null, time: null };
+    queryBuiltFor = null;
+    render();
+  }
+
+  /** Uhrzeit aus der Klickposition im Tagesbalken (7–23 Uhr), auf Viertelstunden gerundet. */
+  function timeAt(card, x) {
+    var bar = card.querySelector('.bar');
+    if (!bar) return null;
+    var r = bar.getBoundingClientRect();
+    if (x < r.left - 8 || x > r.right + 8) return null;
+    var mins = Math.round((7 * 60 + Math.min(Math.max((x - r.left) / r.width, 0), 1) * 16 * 60) / 15) * 15;
+    mins = Math.min(mins, 23 * 60 - 15);
+    return (mins < 600 ? '0' : '') + Math.floor(mins / 60) + ':' + (mins % 60 < 10 ? '0' : '') + mins % 60;
   }
 
   function aboutText() {
@@ -414,6 +496,7 @@
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && /^#(impressum|datenschutz)$/.test(location.hash)) closeSheet();
+    else if (e.key === 'Escape' && st.pinned && wide()) unpin();
   });
 
   document.addEventListener('click', function (e) {
@@ -443,15 +526,20 @@
       var again = document.querySelector('[data-week="' + t.getAttribute('data-week') + '"]');
       if (again && !again.disabled) again.focus();
     } else if (t.hasAttribute('data-day')) {
-      openDay(t.getAttribute('data-day'));
+      if (wide()) pick(t.getAttribute('data-day'), e.detail ? timeAt(t, e.clientX) : null);
+      else openDay(t.getAttribute('data-day'));
     } else if (t.getAttribute('data-action') === 'refresh') {
       refresh();
+    } else if (t.getAttribute('data-action') === 'now') {
+      unpin();
     }
   });
 
   document.addEventListener('input', function (e) {
     if (e.target.id === 'q-time' && e.target.value) { st.query.time = e.target.value; updateQuery(); }
     if (e.target.id === 'q-day' && e.target.value) { st.query.day = e.target.value; updateQuery(); }
+    if (e.target.id === 'w-day' && e.target.value) pick(e.target.value, document.getElementById('w-time').value);
+    if (e.target.id === 'w-time' && e.target.value) pick(document.getElementById('w-day').value, e.target.value);
   });
 
   function updateQuery() {
@@ -459,15 +547,22 @@
     if (r && st.schedule) { r.innerHTML = renderQueryResult(now()); fitDetails(); }
   }
 
+  /** Die Knöpfe der Abfrage (Telefon) folgen st.query. */
+  function syncQueryControls() {
+    var seg = document.querySelectorAll('[data-choice]');
+    for (var k = 0; k < seg.length; k++) seg[k].setAttribute('aria-pressed', String(seg[k].getAttribute('data-choice') === st.query.choice));
+    var field = document.getElementById('field-day'), day = document.getElementById('q-day'), time = document.getElementById('q-time');
+    if (field) field.hidden = st.query.choice !== 'other';
+    if (day && st.query.day) day.value = st.query.day;
+    if (time && st.query.time) time.value = st.query.time;
+  }
+
   /** Tag aus der Woche in der Abfrage öffnen. */
   function openDay(key) {
     var cal = st.schedule.calendar, at = now(), diff = cal.daysBetween(at, cal.fromKey(key));
     st.query.choice = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'other';
     st.query.day = key;
-    var seg = document.querySelectorAll('[data-choice]');
-    for (var k = 0; k < seg.length; k++) seg[k].setAttribute('aria-pressed', String(seg[k].getAttribute('data-choice') === st.query.choice));
-    document.getElementById('field-day').hidden = st.query.choice !== 'other';
-    document.getElementById('q-day').value = key;
+    syncQueryControls();
     updateQuery();
     var picker = document.getElementById('picker');
     if (wide()) {
@@ -485,7 +580,10 @@
     var i = tabFromHash();
     if (i >= 0) selectTab(i, { keepHash: true });
   });
-  window.addEventListener('resize', function () { fitDetails(); });
+  var wasWide = wide();
+  window.addEventListener('resize', function () {
+    if (wide() !== wasWide) { wasWide = wide(); render(); } else { fitDetails(); stickNow(); }
+  });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') { render(); refreshIfNeeded(); }
   });
