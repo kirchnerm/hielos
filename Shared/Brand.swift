@@ -2,14 +2,17 @@ import HielosKit
 import SwiftUI
 import UIKit
 
-/// Farben der Marke: Flutlicht an heißt offen, Schalrot markiert nur das Jetzt,
-/// Planblau (aus den Wochenplänen der Halle) zeigt Öffnungszeiten im Tagesbalken.
+/// Farben der Marke: Eisgrün heißt offen, Flutlicht heißt „macht gleich zu“ (und ist Akzent der Marke:
+/// Gruß, Auswahl), Schalrot markiert nur das Jetzt, Planblau (aus den Wochenplänen der Halle) zeigt
+/// Öffnungszeiten im Tagesbalken.
 enum Brand {
     static let nacht = Color(hex: 0x0B1D3F)
     static let planblau = Color(hex: 0x10509A)
     static let eis = Color(hex: 0xEAF6FD)
     static let flutlicht = Color(hex: 0xFFC93C)
     static let schalrot = Color(hex: 0xE23D4B)
+    /// Offen: Pillen, Flächenzeichen, Schrift auf Nachtblau.
+    static let eisgruen = Color(hex: 0x4ADE9B)
 
     // Je nach hellem oder dunklem Erscheinungsbild:
     static let ground = Color(light: 0xEAF6FD, dark: 0x0B1D3F)
@@ -31,6 +34,11 @@ enum Brand {
     /// Flächenzeichen und Statuspunkt, wenn zu.
     static let glyphOff = Color(light: 0x7C93B8, dark: 0x7F9BCB)
     static let dotOff = Color(light: 0xC4DDEE, dark: 0x4E6DA6)
+    /// Statuspunkt „offen“: auf Weiß etwas kräftiger, damit der kleine Punkt sichtbar bleibt.
+    static let dotOpen = Color(light: 0x22B573, dark: 0x4ADE9B)
+    /// Uhrzeit neben dem Punkt: auf Weiß bleibt sie dunkel (Gelb wäre unlesbar), dunkel trägt sie die Farbe.
+    static let openText = Color(light: 0x0B1D3F, dark: 0x4ADE9B)
+    static let closingText = Color(light: 0x0B1D3F, dark: 0xFFC93C)
 
     // Auf Nachtblau (Kopfkarte, mittleres Widget) – in beiden Erscheinungsbildern gleich:
     static let onNight = Color.white
@@ -80,14 +88,14 @@ struct Cubito: View {
     }
 }
 
-/// Statuspunkt für enge Stellen (Widgets): gelb heißt offen.
+/// Statuspunkt für enge Stellen (Widgets): grün heißt offen, gelb „macht gleich zu“.
 struct StatusDot: View {
-    let isOpen: Bool
+    let mood: Mood
     var size: CGFloat = 8
 
     var body: some View {
         Circle()
-            .fill(isOpen ? Brand.flutlicht : Brand.dotOff)
+            .fill(mood == .open ? Brand.dotOpen : mood == .lastRound ? Brand.flutlicht : Brand.dotOff)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

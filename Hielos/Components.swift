@@ -179,7 +179,7 @@ struct AreaCard: View {
     }
 }
 
-/// „Offen“, „Letzte Runde“, „Gleich“, „Zu“, „Kein Plan“ – gelb ist nur, was offen ist.
+/// „Offen“, „Letzte Runde“, „Gleich“, „Zu“, „Kein Plan“ – grün ist offen, gelb macht gleich zu.
 struct StatusPill: View {
     let mood: Mood
     let text: String
@@ -201,8 +201,7 @@ struct StatusPill: View {
 
     private var foreground: Color {
         switch mood {
-        case .open: Brand.nacht
-        case .lastRound: Brand.flutlicht
+        case .open, .lastRound: Brand.nacht
         case .soon: Brand.segment
         case .closed, .unknown: Brand.inkSoft
         }
@@ -210,8 +209,8 @@ struct StatusPill: View {
 
     private var background: Color {
         switch mood {
-        case .open: Brand.flutlicht
-        case .lastRound: Brand.nacht
+        case .open: Brand.eisgruen
+        case .lastRound: Brand.flutlicht
         case .soon: .clear
         case .closed, .unknown: Brand.well
         }
@@ -227,7 +226,7 @@ struct ChangeRow: View {
     var body: some View {
         let opens = change.kind == .opens
         HStack(spacing: 12) {
-            IconBadge(systemName: opens ? "arrow.up" : "arrow.down", lit: opens)
+            IconBadge(systemName: opens ? "arrow.up" : "arrow.down", lit: opens, color: Brand.eisgruen)
             VStack(alignment: .leading, spacing: 1) {
                 Text(format.changeTitle(change))
                     .font(.brand(.callout, .heavy))
@@ -242,17 +241,18 @@ struct ChangeRow: View {
     }
 }
 
-/// Rundes Zeichen vor einer Zeile; gelb, wenn es um eine Öffnung geht.
+/// Rundes Zeichen vor einer Zeile; farbig hinterlegt, wenn es leuchten soll (Öffnung: grün).
 struct IconBadge: View {
     let systemName: String
     var lit = true
+    var color = Brand.flutlicht
 
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 13, weight: .heavy))
             .foregroundStyle(lit ? Brand.nacht : Brand.inkSoft)
             .frame(width: 30, height: 30)
-            .background(lit ? Brand.flutlicht : Brand.well, in: Circle())
+            .background(lit ? color : Brand.well, in: Circle())
             .accessibilityHidden(true)
     }
 }
