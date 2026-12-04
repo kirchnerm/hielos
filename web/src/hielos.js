@@ -185,12 +185,21 @@ var Hielos = (function () {
     return { kind: 'closed', opensAt: null };
   }
 
-  /** Zustand aller Flächen; mit `openFirst` stehen offene oben, sonst Reihenfolge des Plans. */
+  /**
+   * Zustand aller Flächen. Mit `openFirst` stehen offene oben, die als nächste schließende zuerst;
+   * danach die geschlossenen, die als nächste öffnende zuerst. Bei Gleichstand gilt die Reihenfolge des Plans.
+   */
   function status(s, ms, openFirst) {
     var all = s.areas.map(function (a) { return { area: a, state: state(s, a, ms) }; });
     if (!openFirst) return all;
-    return all.filter(function (x) { return x.state.kind === 'open'; })
-      .concat(all.filter(function (x) { return x.state.kind !== 'open'; }));
+    function key(st) {
+      if (st.kind === 'open') return [0, st.until];
+      if (st.kind === 'closed' && st.opensAt != null) return [1, st.opensAt];
+      return [st.kind === 'closed' ? 2 : 3, Infinity];
+    }
+    return all.map(function (x, i) { return { x: x, k: key(x.state).concat(i) }; })
+      .sort(function (a, b) { return a.k[0] - b.k[0] || (a.k[1] < b.k[1] ? -1 : a.k[1] > b.k[1] ? 1 : 0) || a.k[2] - b.k[2]; })
+      .map(function (e) { return e.x; });
   }
 
   /** Öffnungen und Schließungen im Zeitraum (ms, ms + duration], zeitlich sortiert. */

@@ -45,7 +45,7 @@ throws(function () {
 eq(H.status(schedule, t('2026-12-04 16:50')).map(function (x) { return x.state; }),
   [open('2026-12-04 17:00'), closed('2026-12-04 18:15'), open('2026-12-04 22:30'), closed('2026-12-04 17:00')], 'jetzt am Spieltag');
 eq(H.status(schedule, t('2026-12-04 16:50'), true).map(function (x) { return x.area.id; }),
-  ['grosse-halle', 'aussenring', 'kleine-halle', 'aussenflaeche'], 'offene zuerst 16:50');
+  ['grosse-halle', 'aussenring', 'aussenflaeche', 'kleine-halle'], 'offene zuerst 16:50');
 eq(H.status(schedule, t('2026-12-04 19:00'), true).map(function (x) { return x.area.id; }),
   ['kleine-halle', 'aussenring', 'aussenflaeche', 'grosse-halle'], 'offene zuerst 19:00');
 eq(H.changes(schedule, t('2026-12-04 16:50'), 30 * 60000).map(function (c) { return c.area.id + ' ' + c.kind + ' ' + fmt.time(c.date); }),
