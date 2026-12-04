@@ -59,7 +59,8 @@ struct AreaGlyph: View {
 
     private var fill: Color {
         switch mood {
-        case .open, .lastRound: Brand.flutlicht
+        case .open: Brand.eisgruen
+        case .lastRound: Brand.flutlicht
         default: Brand.well
         }
     }

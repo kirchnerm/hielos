@@ -66,8 +66,9 @@ private struct SmallView: View {
             }
             VStack(spacing: 7) {
                 ForEach(schedule.status(at: now, openFirst: true)) { status in
+                    let mood = status.state.mood(at: now)
                     HStack(spacing: 5) {
-                        StatusDot(isOpen: status.state.isOpen, size: 7)
+                        StatusDot(mood: mood, size: 7)
                         Text(status.area.name)
                             .fontWeight(.heavy)
                             .lineLimit(1)
@@ -75,7 +76,7 @@ private struct SmallView: View {
                         Spacer(minLength: 0)
                         Text(format.short(status.state, at: now))
                             .fontWeight(.bold)
-                            .foregroundStyle(status.state.isOpen ? Brand.ink : Brand.inkSoft)
+                            .foregroundStyle(mood == .open ? Brand.openText : mood == .lastRound ? Brand.closingText : Brand.inkSoft)
                             .lineLimit(1)
                             .fixedSize()
                     }
@@ -118,15 +119,16 @@ private struct MediumView: View {
                 }
                 VStack(spacing: 4) {
                     ForEach(status) { status in
+                        let mood = status.state.mood(at: now)
                         HStack(spacing: 6) {
-                            StatusDot(isOpen: status.state.isOpen)
+                            StatusDot(mood: mood)
                             Text(status.area.name)
                                 .fontWeight(.heavy)
                                 .lineLimit(1)
                             Spacer(minLength: 2)
                             Text(format.short(status.state, at: now))
                                 .fontWeight(status.state.isOpen ? .heavy : .bold)
-                                .foregroundStyle(status.state.isOpen ? Brand.flutlicht : Brand.onNightSoft)
+                                .foregroundStyle(mood == .open ? Brand.eisgruen : mood == .lastRound ? Brand.flutlicht : Brand.onNightSoft)
                         }
                         .accessibilityElement(children: .combine)
                     }
