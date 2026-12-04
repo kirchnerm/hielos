@@ -59,8 +59,8 @@ struct AreaGlyph: View {
 
     private var fill: Color {
         switch mood {
-        // Die Flächen leuchten im Gelb der Marke; ob offen oder gleich zu, sagt die Pille daneben.
-        case .open, .lastRound: Brand.flutlicht
+        case .open: Brand.eisgruen
+        case .lastRound: Brand.flutlicht
         default: Brand.well
         }
     }
