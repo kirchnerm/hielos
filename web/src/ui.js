@@ -54,11 +54,11 @@
     return '<div class="cubito" aria-hidden="true">' + (CFG.cubito && CFG.cubito[name] || '') + '</div>';
   }
 
-  /** Fläche von oben: Hallen tragen ein Dach, der Ring ist ein Ring; grün gefüllt heißt offen, gelb macht gleich zu. */
+  /** Fläche von oben: Hallen tragen ein Dach, der Ring ist ein Ring; gelb gefüllt heißt offen (grün/gelb sagt die Pille). */
   function glyph(areaId, mood) {
     var outline = mood === 'open' || mood === 'lastRound' ? 'var(--nacht)'
       : mood === 'soon' ? 'var(--segment)' : mood ? 'var(--glyph-off)' : 'var(--ink)';
-    var fill = mood === 'open' ? 'var(--eisgruen)' : mood === 'lastRound' ? 'var(--flutlicht)' : 'var(--well)';
+    var fill = mood === 'open' || mood === 'lastRound' ? 'var(--flutlicht)' : 'var(--well)';
     var pen = ' fill="none" stroke="' + outline + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
     function pill(x, y, w, h) {
       return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + h / 2 + '" fill="' + fill +
