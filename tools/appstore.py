@@ -212,9 +212,21 @@ def upload_screenshot(set_id, path):
     print('    %s: Apple verarbeitet noch' % name)
 
 
+def review_notes(meta):
+    """Hinweise für die Prüfung: eine Zeichenkette oder eine Liste von Zeilen; Apple nimmt höchstens 4000 Zeichen."""
+    notes = meta['reviewNotes']
+    if not isinstance(notes, str):
+        notes = '\n'.join(notes)
+    size = len(notes.encode('utf-8'))
+    if size > 4000:
+        raise SystemExit('reviewNotes: %d Bytes – höchstens 4000.' % size)
+    return notes
+
+
 def push(replace_screenshots):
     with open(os.path.join(ROOT, 'appstore', 'de-DE.json')) as fh:
         meta = json.load(fh)
+    notes = review_notes(meta)  # vor dem ersten Schreibzugriff prüfen
     locale = meta['locale']
     a = app()
 
@@ -303,10 +315,10 @@ def push(replace_screenshots):
     if review:
         call('PATCH', '/v1/appStoreReviewDetails/%s' % review['id'], {'data': {
             'type': 'appStoreReviewDetails', 'id': review['id'],
-            'attributes': {'notes': meta['reviewNotes'], 'demoAccountRequired': False}}})
+            'attributes': {'notes': notes, 'demoAccountRequired': False}}})
     else:
         call('POST', '/v1/appStoreReviewDetails', {'data': {
-            'type': 'appStoreReviewDetails', 'attributes': {'notes': meta['reviewNotes'], 'demoAccountRequired': False},
+            'type': 'appStoreReviewDetails', 'attributes': {'notes': notes, 'demoAccountRequired': False},
             'relationships': {'appStoreVersion': rel('appStoreVersions', v['id'])}}})
     print('Hinweise für die Prüfung ✓ (Kontaktdaten bleiben dir überlassen)')
 

@@ -58,9 +58,10 @@ private func area(_ id: String) -> Area { schedule.areas.first { $0.id == id }! 
     }
 
     @Test func openFirst() {
-        // Fr 04.12., 16:50: offen sind Große Halle und Außenring
+        // Fr 04.12., 16:50: offen Große Halle (bis 17:00) und Außenring (bis 22:30);
+        // zu Außenfläche (ab 17:00) und Kleine Halle (ab 18:15)
         let s = schedule.status(at: t("2026-12-04 16:50"), openFirst: true)
-        #expect(s.map(\.area.id) == ["grosse-halle", "aussenring", "kleine-halle", "aussenflaeche"])
+        #expect(s.map(\.area.id) == ["grosse-halle", "aussenring", "aussenflaeche", "kleine-halle"])
         // 19:00: Kleine Halle, Außenring, Außenfläche offen; Große Halle (Spiel) zu
         let e = schedule.status(at: t("2026-12-04 19:00"), openFirst: true)
         #expect(e.map(\.area.id) == ["kleine-halle", "aussenring", "aussenflaeche", "grosse-halle"])
