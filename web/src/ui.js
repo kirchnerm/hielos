@@ -177,13 +177,22 @@
   }
 
   function sourceFooter(s, at, extraClass) {
-    var fmt = new H.Format(s.calendar), html = '<footer class="source-footer' + (extraClass || '') + '">';
+    var fmt = new H.Format(s.calendar), html = '<footer class="source-footer' + (extraClass || '') + '">' + appHint();
     if (st.error) html += '<p class="error">' + WARN + '<span>' + esc(st.error) + '</span></p>';
     html += '<p class="num">Plan ausgelesen ' + esc(fmt.day(s.generated, at)) + ' ' + esc(fmt.moment(s.generated, s.generated)) + ' Uhr</p>';
     if (s.days.length) html += '<p class="num">Verfügbar: ' + esc(fmt.date(H.firstDay(s))) + ' – ' + esc(fmt.date(H.lastDay(s))) + '</p>';
     html += '<p>Inoffiziell, ohne Gewähr. Quelle: <a href="https://www.eissporthalle-ffm.de/de/eislaufen" rel="noopener">eissporthalle-ffm.de</a></p>';
     html += legalLinks();
     return html + '</footer>';
+  }
+
+  /** Hinweis auf die iPhone-App im App Store. */
+  function appHint() {
+    if (!CFG.appStoreUrl) return '';
+    var icon = CFG.mode === 'standalone' ? '' : '<img src="icons/icon-180.png" alt="" width="44" height="44">';
+    return '<a class="app-hint" href="' + esc(CFG.appStoreUrl) + '" rel="noopener">' + icon +
+      '<span><strong>Eis gude! fürs iPhone</strong>' +
+      '<span>Mit Widget und Erinnerung, bevor die Fläche öffnet. Kostenlos im App Store.</span></span></a>';
   }
 
   function legalLinks() {

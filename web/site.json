@@ -1,6 +1,8 @@
 {
   "baseUrl": "https://eisgude.de/",
   "scheduleUrl": "https://eisgude.de/schedule.json",
+  "appStoreId": "6842556285",
+  "appStoreUrl": "https://apps.apple.com/de/app/id6842556285",
   "operator": {
     "name": "Manuel Kirchner",
     "street": "Schloßstr. 87",

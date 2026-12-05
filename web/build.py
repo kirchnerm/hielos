@@ -141,6 +141,7 @@ def md_page(site, source, slug):
 <link rel="canonical" href="%s%s/">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta name="apple-itunes-app" content="app-id=%s">
 <style>
 @font-face { font-family: Nunito; src: url(../fonts/nunito-latin.woff2) format("woff2"); font-weight: 200 1000; }
 :root { color-scheme: light dark; --ink: #0B1D3F; --bg: #EAF6FD; --card: #FFFFFF; --link: #10509A; }
@@ -164,7 +165,7 @@ code { font-size: .9em; }
 </main>
 </body>
 </html>
-''' % (title, html.escape(site['baseUrl']), slug, body))
+''' % (title, html.escape(site['baseUrl']), slug, html.escape(site['appStoreId']), body))
 
 
 # --- Alle Zeiten als Text: für Suchmaschinen, Vorleser und Browser ohne JavaScript ----------
@@ -227,12 +228,15 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
         'author': {'@type': 'Person', 'name': site['operator']['name']},
         'dateModified': generated,
         'image': base + 'og.png',
+        'sameAs': [site['appStoreUrl']],
     }
     if mode == 'hosted':
         head_links = ('<link rel="icon" href="icons/icon.svg" type="image/svg+xml">\n'
                       '<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">\n'
                       '<link rel="apple-touch-icon" href="icons/icon-180.png">\n'
-                      '<link rel="manifest" href="manifest.webmanifest">')
+                      '<link rel="manifest" href="manifest.webmanifest">\n'
+                      # Safari auf dem iPhone bietet damit die App oben als Banner an.
+                      '<meta name="apple-itunes-app" content="app-id=%s">' % html.escape(site['appStoreId']))
     else:
         icon = base64.b64encode(read_bytes(STATIC, 'icons', 'icon-180.png')).decode()
         head_links = '<link rel="icon" href="data:image/png;base64,%s">' % icon
@@ -240,7 +244,8 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
     cubito = {mood: svg(IMAGESETS[mood], 'cubito-%s.svg' % mood) for mood in MOODS}
     wordmark = (svg('Wordmark', 'wordmark-hell.svg').replace('<svg ', '<svg class="light" aria-hidden="true" ', 1) +
                 svg('Wordmark', 'wordmark-dunkel.svg').replace('<svg ', '<svg class="dark" aria-hidden="true" ', 1))
-    config = {'mode': mode, 'baseUrl': base, 'scheduleUrl': site['scheduleUrl'], 'cubito': cubito}
+    config = {'mode': mode, 'baseUrl': base, 'scheduleUrl': site['scheduleUrl'], 'appStoreUrl': site['appStoreUrl'],
+              'cubito': cubito}
     style = read(SRC, 'style.css').replace('/*FONT*/', font_url)
     scripts = read(SRC, 'hielos.js') + '\n' + read(SRC, 'ui.js')
 

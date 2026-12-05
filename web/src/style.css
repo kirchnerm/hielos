@@ -255,7 +255,8 @@ svg { display: block; }
 .all-open .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--eisgruen); }
 
 /* Quelle, Stand, Rechtliches */
-.source-footer, .wide-footer { display: grid; gap: 4px; padding: 16px 6px 0; font-size: 12px; line-height: 16px; color: var(--ink-soft); }
+.source-footer, .wide-footer { gap: 4px; padding: 16px 6px 0; font-size: 12px; line-height: 16px; color: var(--ink-soft); }
+.source-footer { display: grid; }
 .wide-footer { padding-top: 32px; max-width: 860px; }
 .source-footer p, .wide-footer p { margin: 0; }
 .source-footer-inner { display: grid; gap: 4px; }
@@ -263,6 +264,15 @@ svg { display: block; }
 .error svg { flex: none; width: 14px; height: 14px; margin-top: 1px; color: var(--schalrot); }
 .legal-links a + a::before { content: "·"; display: inline-block; margin: 0 6px; color: var(--ink-soft); }
 .about { font-size: 13px; line-height: 18px; }
+.app-hint {
+  display: flex; gap: 12px; align-items: center; margin: 0 -6px 12px; padding: 12px 14px; border-radius: 18px;
+  background: var(--card); color: var(--ink); text-decoration: none; font-size: 13px; line-height: 18px;
+}
+.app-hint img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
+.app-hint strong { display: block; font-size: 15px; line-height: 20px; color: var(--tint); }
+.app-hint:hover strong, .app-hint:focus-visible strong { text-decoration: underline; }
+.wide-footer .app-hint { max-width: 420px; }
+.wide-footer .about { margin-top: 8px; }
 
 /* --- Abfrage ----------------------------------------------------------------------------- */
 
