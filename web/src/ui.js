@@ -422,7 +422,7 @@
 
   function aboutText() {
     return '<p class="about">„Eis gude!“ zeigt die Zeiten für den öffentlichen Eislauf in der Eissporthalle Frankfurt – ' +
-      'Große Halle, Kleine Halle, Außenring und Außenfläche – ausgelesen aus den Wochenplänen der Halle und alle drei Stunden aktualisiert. ' +
+      'Große Halle, Kleine Halle, Außenring und Außenfläche – ausgelesen aus den Wochenplänen der Halle und alle sechs Stunden aktualisiert. ' +
       'Ein privates Projekt, keine Seite der Eissporthalle.</p>';
   }
 
