@@ -8,7 +8,7 @@ Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
   Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
   datenschutz/, hilfe/   Datenschutz und Hilfe der iPhone-App (aus PRIVACY.md, SUPPORT.md), Adressen im App Store
-  fonts/, icons/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
+  fonts/, icons/, film/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
 --strict bricht ab, wenn im Impressum Angaben fehlen – damit nichts Unvollständiges online geht.
@@ -263,10 +263,26 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
         'ALL_TIMES': all_times(raw),
         'IMPRESSUM': impressum,
         'DATENSCHUTZ': datenschutz,
+        'FILM': film(mode, base),
         'PLAN_JSON': script_json(raw),
         'CONFIG': script_json(config),
         'SCRIPTS': scripts.replace('</script', '<\\/script'),
     })
+
+
+def film(mode, base):
+    """Der Imagefilm im Blatt #film. Online liegt er neben der Seite; die heruntergeladene Datei holt ihn
+    von dort (wie den Plan). Das Vorschaubild setzt ui.js erst beim Öffnen (data-poster), damit beim
+    normalen Aufruf nichts vom Film geladen wird."""
+    prefix = '' if mode == 'hosted' else base
+    share = base + '#film'
+    return ('<video class="film" controls playsinline preload="none" width="720" height="1280" '
+            'data-poster="%sfilm/poster.jpg" aria-label="Eis gude! – der Film, 20 Sekunden">'
+            '<source src="%sfilm/eisgude.mp4" type="video/mp4"></video>'
+            '<p class="film-note">20 Sekunden Eis gude! – am besten mit Ton. Zum Weitergeben: '
+            '<a href="%s">%s</a></p>'
+            % (html.escape(prefix), html.escape(prefix), html.escape(share),
+               html.escape(re.sub(r'^https?://', '', share))))
 
 
 def read_bytes(*parts):
@@ -288,7 +304,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.indexOf('/film/') >= 0) return;
   var key = url.pathname.endsWith('/schedule.json') ? 'schedule.json' : e.request;
   e.respondWith(fetch(e.request).then(function (r) {
     if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
@@ -333,7 +349,7 @@ def main():
     for source, slug in MD_PAGES.items():
         write(os.path.join(out, slug, 'index.html'), md_page(site, source, slug))
 
-    for folder in ('fonts', 'icons'):
+    for folder in ('fonts', 'icons', 'film'):
         shutil.copytree(os.path.join(STATIC, folder), os.path.join(out, folder), dirs_exist_ok=True)
     shutil.copy(os.path.join(STATIC, 'og.png'), os.path.join(out, 'og.png'))
 

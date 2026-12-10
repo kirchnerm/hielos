@@ -199,7 +199,7 @@
     var other = CFG.mode === 'standalone'
       ? '<a href="' + esc(CFG.baseUrl) + '" rel="noopener">Online-Version</a>'
       : '<a href="Eis-gude.html" download>Als Datei laden</a>';
-    return '<p class="legal-links"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
+    return '<p class="legal-links"><a href="#film">Der Film</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
   }
 
   function noSchedule() {
@@ -498,13 +498,13 @@
   }
 
   // --- Ereignisse -------------------------------------------------------------------------
-  // Impressum und Datenschutz sind Blätter über der Seite (#impressum, #datenschutz).
+  // Film, Impressum und Datenschutz sind Blätter über der Seite (#film, #impressum, #datenschutz).
   var sheetFromApp = false;
   function closeSheet() {
     if (sheetFromApp) { sheetFromApp = false; history.back(); } else { location.replace('#' + TABS[Math.max(st.tab, 0)]); }
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && /^#(impressum|datenschutz)$/.test(location.hash)) closeSheet();
+    if (e.key === 'Escape' && /^#(film|impressum|datenschutz)$/.test(location.hash)) closeSheet();
     else if (e.key === 'Escape' && st.pinned && wide()) unpin();
   });
 
@@ -512,7 +512,7 @@
     var a = e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href');
-      if (href === '#impressum' || href === '#datenschutz') sheetFromApp = true;
+      if (href === '#film' || href === '#impressum' || href === '#datenschutz') sheetFromApp = true;
       else if (a.hasAttribute('data-close')) { e.preventDefault(); closeSheet(); }
       return;
     }
@@ -585,9 +585,21 @@
     picker.classList.add('flash');
   }
 
+  /** Film: Vorschaubild erst beim Öffnen laden, beim Schließen anhalten. */
+  function syncFilm() {
+    var v = document.querySelector('video.film');
+    if (!v) return;
+    if (location.hash === '#film') {
+      if (!v.getAttribute('poster')) v.setAttribute('poster', v.getAttribute('data-poster'));
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }
+
   window.addEventListener('hashchange', function () {
     var i = tabFromHash();
     if (i >= 0) selectTab(i, { keepHash: true });
+    syncFilm();
   });
   var wasWide = wide();
   window.addEventListener('resize', function () {
@@ -612,6 +624,7 @@
   selectTab(start >= 0 ? start : 0, { keepHash: start < 0, top: true, force: true });
   setTimeout(tick, 60000 - (now() % 60000) + 50);
   render();
+  syncFilm();
   refreshIfNeeded();
 
   if (CFG.mode === 'hosted' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
