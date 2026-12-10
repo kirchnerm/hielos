@@ -177,10 +177,8 @@
   }
 
   function sourceFooter(s, at, extraClass) {
-    var fmt = new H.Format(s.calendar), html = '<footer class="source-footer' + (extraClass || '') + '">' + appHint();
+    var html = '<footer class="source-footer' + (extraClass || '') + '">' + appHint();
     if (st.error) html += '<p class="error">' + WARN + '<span>' + esc(st.error) + '</span></p>';
-    html += '<p class="num">Plan ausgelesen ' + esc(fmt.day(s.generated, at)) + ' ' + esc(fmt.moment(s.generated, s.generated)) + ' Uhr</p>';
-    if (s.days.length) html += '<p class="num">Verfügbar: ' + esc(fmt.date(H.firstDay(s))) + ' – ' + esc(fmt.date(H.lastDay(s))) + '</p>';
     html += '<p>Inoffiziell, ohne Gewähr. Quelle: <a href="https://www.eissporthalle-ffm.de/de/eislaufen" rel="noopener">eissporthalle-ffm.de</a></p>';
     html += legalLinks();
     return html + '</footer>';
@@ -422,7 +420,7 @@
 
   function aboutText() {
     return '<p class="about">„Eis gude!“ zeigt die Zeiten für den öffentlichen Eislauf in der Eissporthalle Frankfurt – ' +
-      'Große Halle, Kleine Halle, Außenring und Außenfläche – ausgelesen aus den Wochenplänen der Halle und alle sechs Stunden aktualisiert. ' +
+      'Große Halle, Kleine Halle, Außenring und Außenfläche – nach den Wochenplänen der Halle. ' +
       'Ein privates Projekt, keine Seite der Eissporthalle.</p>';
   }
 

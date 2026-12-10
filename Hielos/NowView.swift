@@ -62,7 +62,7 @@ struct NowView: View {
                     .card(padding: EdgeInsets(top: 18, leading: 16, bottom: 14, trailing: 16))
             }
 
-            SourceFooter(schedule: schedule, now: now)
+            SourceFooter()
         }
         .refreshable { await store.refresh() }
     }

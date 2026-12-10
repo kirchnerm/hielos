@@ -7,8 +7,8 @@ Betreiber. Alle Angaben ohne Gewähr.
 ## Häufige Fragen
 
 **Woher kommen die Zeiten?**\
-Aus den Wochenplänen, die die Halle auf ihrer Website veröffentlicht. Sie werden alle sechs Stunden
-ausgelesen. Kurzfristige Änderungen der Halle (Sperrungen, Veranstaltungen) können deshalb fehlen – im
+Aus den Wochenplänen, die die Halle auf ihrer Website veröffentlicht. Kurzfristige Änderungen der Halle
+(Sperrungen, Veranstaltungen) können fehlen – im
 Zweifel gilt der Aushang vor Ort bzw. [eissporthalle-ffm.de](https://www.eissporthalle-ffm.de/de/eislaufen).
 
 **Da steht „Kein Plan.“**\

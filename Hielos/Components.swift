@@ -314,22 +314,15 @@ struct SegmentPicker<Value: Hashable>: View {
     }
 }
 
-/// Stand der Daten, Fehler, Hinweis auf die Quelle.
+/// Fehler beim Laden, Hinweis auf die Quelle.
 struct SourceFooter: View {
     @Environment(ScheduleStore.self) private var store
-    let schedule: Schedule
-    let now: Date
 
     var body: some View {
-        let format = HielosFormat(calendar: schedule.calendar)
         VStack(alignment: .leading, spacing: 4) {
             if let error = store.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(Brand.ink)
-            }
-            Text("Plan ausgelesen \(format.day(schedule.generated, relativeTo: now)) \(format.moment(schedule.generated, relativeTo: schedule.generated)) Uhr")
-            if let first = schedule.firstDay, let last = schedule.lastDay {
-                Text("Verfügbar: \(format.date(first)) – \(format.date(last))")
             }
             Text("Inoffiziell, ohne Gewähr. Quelle: [eissporthalle-ffm.de](https://www.eissporthalle-ffm.de/de/eislaufen)")
         }

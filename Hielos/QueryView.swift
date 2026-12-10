@@ -86,7 +86,7 @@ struct QueryView: View {
                     .card(padding: EdgeInsets(top: 16, leading: 16, bottom: 14, trailing: 16))
             }
 
-            SourceFooter(schedule: schedule, now: now)
+            SourceFooter()
         }
         .refreshable { await store.refresh() }
     }
