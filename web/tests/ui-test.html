@@ -46,6 +46,13 @@ document.getElementById('f').onload = async function () {
     await wait(400);
     check(w.getComputedStyle(d.getElementById('impressum')).display === 'none', 'Impressum geht zu');
     check(tab() === '0', 'Tab bleibt nach dem Schließen');
+    d.querySelector('#jetzt a[href="#film"]').click();
+    await wait(150);
+    var v = d.querySelector('#film video.film');
+    check(w.getComputedStyle(d.getElementById('film')).display === 'block' && v.getAttribute('poster'), 'Film geht auf, mit Vorschaubild');
+    d.querySelector('#film [data-close]').click();
+    await wait(400);
+    check(w.getComputedStyle(d.getElementById('film')).display === 'none' && tab() === '0', 'Film geht zu');
     w.location.hash = '#abfrage';
     await wait(150);
     check(tab() === '1', '#abfrage wählt den Tab');

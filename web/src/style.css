@@ -271,7 +271,7 @@ svg { display: block; }
 .app-hint img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
 .app-hint strong { display: block; font-size: 15px; line-height: 20px; color: var(--tint); }
 .app-hint:hover strong, .app-hint:focus-visible strong { text-decoration: underline; }
-.wide-footer .app-hint { max-width: 420px; }
+.screen > .app-hint { margin: 20px 0 0; }
 .wide-footer .about { margin-top: 8px; }
 
 /* --- Abfrage ----------------------------------------------------------------------------- */
@@ -408,3 +408,11 @@ svg { display: block; }
 .sheet-body .card p:last-child { margin-bottom: 0; }
 .sheet-body .card { margin-top: 8px; }
 .sheet-body .small { font-size: 12px; line-height: 16px; color: var(--ink-soft); }
+
+/* Film: hochkant, passt ins Fenster */
+.film-sheet .sheet-panel { max-width: 460px; }
+.film {
+  display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px);
+  aspect-ratio: 9 / 16; object-fit: contain; margin: 14px auto 12px; border-radius: 18px; background: #0B1D3F;
+}
+.film-note { text-align: center; color: var(--ink-soft); }

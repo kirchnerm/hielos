@@ -176,11 +176,10 @@
     return '<div class="all-open num"><span class="dot" aria-hidden="true"></span>Alle ' + n + ' Flächen offen: ' + esc(fmt.ranges(w)) + '</div>';
   }
 
-  function sourceFooter(s, at, extraClass) {
-    var fmt = new H.Format(s.calendar), html = '<footer class="source-footer' + (extraClass || '') + '">' + appHint();
+  /** Fußzeile eines Bildschirms. Breit steht der App-Hinweis links unter „Jetzt“, nicht hier (noApp). */
+  function sourceFooter(s, at, noApp) {
+    var html = '<footer class="source-footer">' + (noApp ? '' : appHint());
     if (st.error) html += '<p class="error">' + WARN + '<span>' + esc(st.error) + '</span></p>';
-    html += '<p class="num">Plan ausgelesen ' + esc(fmt.day(s.generated, at)) + ' ' + esc(fmt.moment(s.generated, s.generated)) + ' Uhr</p>';
-    if (s.days.length) html += '<p class="num">Verfügbar: ' + esc(fmt.date(H.firstDay(s))) + ' – ' + esc(fmt.date(H.lastDay(s))) + '</p>';
     html += '<p>Inoffiziell, ohne Gewähr. Quelle: <a href="https://www.eissporthalle-ffm.de/de/eislaufen" rel="noopener">eissporthalle-ffm.de</a></p>';
     html += legalLinks();
     return html + '</footer>';
@@ -199,7 +198,7 @@
     var other = CFG.mode === 'standalone'
       ? '<a href="' + esc(CFG.baseUrl) + '" rel="noopener">Online-Version</a>'
       : '<a href="Eis-gude.html" download>Als Datei laden</a>';
-    return '<p class="legal-links"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
+    return '<p class="legal-links"><a href="#film">Der Film</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
   }
 
   function noSchedule() {
@@ -225,6 +224,8 @@
       html += areaList(status, at, fmt);
       html += sectionTitle('Nächste 30 Minuten') + changeRows(soon, at, fmt);
     }
+    // Breit: App-Hinweis links unter „Nächste 30 Minuten“ (die Fußzeile ganz unten ist zu weit weg).
+    if (wide()) html += appHint();
     // Breit steht der Tag schon in der Woche daneben.
     if (H.covers(s, day)) {
       html += '<div class="narrow-only">' + sectionTitle(fmt.dayTitle(day, at)) +
@@ -243,7 +244,7 @@
       html += areaList(status, moment, fmt) +
         sectionTitle('In den 30 Minuten danach') + changeRows(H.changes(s, moment, H.WINDOW), moment, fmt);
     }
-    return html + '<button class="button back-now" type="button" data-action="now">Zurück zu jetzt</button>';
+    return html + '<button class="button back-now" type="button" data-action="now">Zurück zu jetzt</button>' + appHint();
   }
 
   // --- Abfrage ----------------------------------------------------------------------------
@@ -351,7 +352,7 @@
       placeAllTimes();
       syncWeekTools(at);
       var foot = document.getElementById('wide-footer');
-      if (foot) foot.innerHTML = sourceFooter(st.schedule, at).replace('class="source-footer"', 'class="source-footer-inner"') + aboutText();
+      if (foot) foot.innerHTML = sourceFooter(st.schedule, at, true).replace('class="source-footer"', 'class="source-footer-inner"') + aboutText();
     }
     app.setAttribute('data-ready', '');
     fitDetails();
@@ -422,7 +423,7 @@
 
   function aboutText() {
     return '<p class="about">„Eis gude!“ zeigt die Zeiten für den öffentlichen Eislauf in der Eissporthalle Frankfurt – ' +
-      'Große Halle, Kleine Halle, Außenring und Außenfläche – ausgelesen aus den Wochenplänen der Halle und alle sechs Stunden aktualisiert. ' +
+      'Große Halle, Kleine Halle, Außenring und Außenfläche – nach den Wochenplänen der Halle. ' +
       'Ein privates Projekt, keine Seite der Eissporthalle.</p>';
   }
 
@@ -498,13 +499,13 @@
   }
 
   // --- Ereignisse -------------------------------------------------------------------------
-  // Impressum und Datenschutz sind Blätter über der Seite (#impressum, #datenschutz).
+  // Film, Impressum und Datenschutz sind Blätter über der Seite (#film, #impressum, #datenschutz).
   var sheetFromApp = false;
   function closeSheet() {
     if (sheetFromApp) { sheetFromApp = false; history.back(); } else { location.replace('#' + TABS[Math.max(st.tab, 0)]); }
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && /^#(impressum|datenschutz)$/.test(location.hash)) closeSheet();
+    if (e.key === 'Escape' && /^#(film|impressum|datenschutz)$/.test(location.hash)) closeSheet();
     else if (e.key === 'Escape' && st.pinned && wide()) unpin();
   });
 
@@ -512,7 +513,7 @@
     var a = e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href');
-      if (href === '#impressum' || href === '#datenschutz') sheetFromApp = true;
+      if (href === '#film' || href === '#impressum' || href === '#datenschutz') sheetFromApp = true;
       else if (a.hasAttribute('data-close')) { e.preventDefault(); closeSheet(); }
       return;
     }
@@ -585,9 +586,21 @@
     picker.classList.add('flash');
   }
 
+  /** Film: Vorschaubild erst beim Öffnen laden, beim Schließen anhalten. */
+  function syncFilm() {
+    var v = document.querySelector('video.film');
+    if (!v) return;
+    if (location.hash === '#film') {
+      if (!v.getAttribute('poster')) v.setAttribute('poster', v.getAttribute('data-poster'));
+    } else if (!v.paused) {
+      v.pause();
+    }
+  }
+
   window.addEventListener('hashchange', function () {
     var i = tabFromHash();
     if (i >= 0) selectTab(i, { keepHash: true });
+    syncFilm();
   });
   var wasWide = wide();
   window.addEventListener('resize', function () {
@@ -612,6 +625,7 @@
   selectTab(start >= 0 ? start : 0, { keepHash: start < 0, top: true, force: true });
   setTimeout(tick, 60000 - (now() % 60000) + 50);
   render();
+  syncFilm();
   refreshIfNeeded();
 
   if (CFG.mode === 'hosted' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
