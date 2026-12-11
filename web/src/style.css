@@ -114,12 +114,12 @@ svg { display: block; }
   .app[data-ready] {
     display: grid;
     grid-template-columns: clamp(340px, 32vw, 420px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "top top" "now tools" "now week" "foot foot";
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "top top" "now tools" "now week";
     column-gap: 48px;
     max-width: 1160px;
     margin: 0 auto;
-    padding: 0 32px 48px;
+    padding: 0 32px;
   }
   .topbar { grid-area: top; display: flex; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   #jetzt { grid-area: now; position: sticky; top: 16px; align-self: start; }
@@ -127,7 +127,7 @@ svg { display: block; }
   .week-tools { grid-area: tools; display: block; }
   #woche { grid-area: week; }
   #woche > .big-title { display: none; }
-  .wide-footer { grid-area: foot; display: block; }
+  .app[data-ready] ~ .wide-footer { display: block; }
   .screen, .app[data-tab] .screen#jetzt, .app[data-tab] .screen#woche { display: block; max-width: none; margin: 0; padding: 0; }
   .screen .source-footer, .narrow-only, .week-days .day.past { display: none; }
 }
@@ -257,7 +257,8 @@ svg { display: block; }
 /* Quelle, Stand, Rechtliches */
 .source-footer, .wide-footer { gap: 4px; padding: 16px 6px 0; font-size: 12px; line-height: 16px; color: var(--ink-soft); }
 .source-footer { display: grid; }
-.wide-footer { padding-top: 32px; max-width: 860px; }
+.wide-footer { max-width: 1160px; margin: 0 auto; padding: 32px 38px 48px; box-sizing: border-box; }
+.wide-footer > * { max-width: 860px; }
 .source-footer p, .wide-footer p { margin: 0; }
 .source-footer-inner { display: grid; gap: 4px; }
 .error { display: flex; gap: 6px; align-items: flex-start; color: var(--ink); }
