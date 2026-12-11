@@ -176,8 +176,9 @@
     return '<div class="all-open num"><span class="dot" aria-hidden="true"></span>Alle ' + n + ' Flächen offen: ' + esc(fmt.ranges(w)) + '</div>';
   }
 
-  function sourceFooter(s, at, extraClass) {
-    var html = '<footer class="source-footer' + (extraClass || '') + '">' + appHint();
+  /** Fußzeile eines Bildschirms. Breit steht der App-Hinweis links unter „Jetzt“, nicht hier (noApp). */
+  function sourceFooter(s, at, noApp) {
+    var html = '<footer class="source-footer">' + (noApp ? '' : appHint());
     if (st.error) html += '<p class="error">' + WARN + '<span>' + esc(st.error) + '</span></p>';
     html += '<p>Inoffiziell, ohne Gewähr. Quelle: <a href="https://www.eissporthalle-ffm.de/de/eislaufen" rel="noopener">eissporthalle-ffm.de</a></p>';
     html += legalLinks();
@@ -223,6 +224,8 @@
       html += areaList(status, at, fmt);
       html += sectionTitle('Nächste 30 Minuten') + changeRows(soon, at, fmt);
     }
+    // Breit: App-Hinweis links unter „Nächste 30 Minuten“ (die Fußzeile ganz unten ist zu weit weg).
+    if (wide()) html += appHint();
     // Breit steht der Tag schon in der Woche daneben.
     if (H.covers(s, day)) {
       html += '<div class="narrow-only">' + sectionTitle(fmt.dayTitle(day, at)) +
@@ -241,7 +244,7 @@
       html += areaList(status, moment, fmt) +
         sectionTitle('In den 30 Minuten danach') + changeRows(H.changes(s, moment, H.WINDOW), moment, fmt);
     }
-    return html + '<button class="button back-now" type="button" data-action="now">Zurück zu jetzt</button>';
+    return html + '<button class="button back-now" type="button" data-action="now">Zurück zu jetzt</button>' + appHint();
   }
 
   // --- Abfrage ----------------------------------------------------------------------------
@@ -349,7 +352,7 @@
       placeAllTimes();
       syncWeekTools(at);
       var foot = document.getElementById('wide-footer');
-      if (foot) foot.innerHTML = sourceFooter(st.schedule, at).replace('class="source-footer"', 'class="source-footer-inner"') + aboutText();
+      if (foot) foot.innerHTML = sourceFooter(st.schedule, at, true).replace('class="source-footer"', 'class="source-footer-inner"') + aboutText();
     }
     app.setAttribute('data-ready', '');
     fitDetails();

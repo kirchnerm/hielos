@@ -271,7 +271,7 @@ svg { display: block; }
 .app-hint img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
 .app-hint strong { display: block; font-size: 15px; line-height: 20px; color: var(--tint); }
 .app-hint:hover strong, .app-hint:focus-visible strong { text-decoration: underline; }
-.wide-footer .app-hint { max-width: 420px; }
+.screen > .app-hint { margin: 20px 0 0; }
 .wide-footer .about { margin-top: 8px; }
 
 /* --- Abfrage ----------------------------------------------------------------------------- */
