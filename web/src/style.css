@@ -273,7 +273,7 @@ svg { display: block; }
 .app-hint strong { display: block; font-size: 15px; line-height: 20px; color: var(--tint); }
 a.app-hint:hover strong, a.app-hint:focus-visible strong,
 button.app-hint:hover strong, button.app-hint:focus-visible strong { text-decoration: underline; }
-button.app-hint { width: calc(100% + 12px); border: 0; font: inherit; font-size: 13px; text-align: left; }
+button.app-hint { width: calc(100% + 12px); border: 0; font: inherit; font-size: 13px; line-height: 18px; text-align: left; }
 .screen > button.app-hint { width: 100%; }
 .app-hint .menu-dots { font-weight: 800; }
 .screen > .app-hint { margin: 20px 0 0; }
@@ -421,3 +421,43 @@ button.app-hint { width: calc(100% + 12px); border: 0; font: inherit; font-size:
   aspect-ratio: 9 / 16; object-fit: contain; margin: 14px auto 12px; border-radius: 18px; background: #0B1D3F;
 }
 .film-note { text-align: center; color: var(--ink-soft); }
+
+/* --- Erklär-Popup (Android): fährt über der Tab-Leiste herein -------------------------- */
+
+.install-pop {
+  position: fixed; z-index: 40; left: 12px; right: 12px; margin: 0 auto; max-width: 440px;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px);
+  border-radius: 20px; background: var(--card); overflow: hidden;
+  box-shadow: 0 12px 32px rgba(11, 29, 63, 0.28), 0 2px 6px rgba(11, 29, 63, 0.16);
+  transform: translateY(calc(100% + 120px)); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.3s ease;
+}
+.install-pop.in { transform: none; opacity: 1; }
+.install-pop.out { transform: translateY(24px) scale(0.96); opacity: 0; transition: transform 0.3s ease-in, opacity 0.3s ease-in; }
+.install-pop .app-hint { margin: 0; width: 100%; padding-right: 48px; border-radius: 0; }
+.install-pop .app-hint img { animation: pop-wiggle 0.9s ease 0.7s both; }
+.install-pop .menu-dots {
+  display: inline-block; margin: 0 1px; padding: 0 5px; border-radius: 8px; background: var(--well); color: var(--tint);
+  animation: pop-tap 1.6s ease 1.2s 3;
+}
+.install-pop-close {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink); opacity: 0.6;
+}
+.install-pop-close:hover, .install-pop-close:focus-visible { opacity: 1; background: var(--well); }
+/* Restzeit, bis es von selbst geht; angefasst bleibt es stehen. */
+.install-pop-timer {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--tint); opacity: 0.5;
+  transform-origin: left; transform: scaleX(0);
+}
+.install-pop.in .install-pop-timer { animation: pop-timer 15s linear forwards; }
+.install-pop.held .install-pop-timer { display: none; }
+@media (min-width: 900px) { .install-pop { bottom: 24px; } }
+
+@keyframes pop-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-10deg) scale(1.08); } 55% { transform: rotate(8deg) scale(1.08); } 80% { transform: rotate(-3deg); } }
+@keyframes pop-tap { 0%, 60%, 100% { transform: none; box-shadow: none; } 20% { transform: scale(1.15); box-shadow: 0 0 0 2px var(--flutlicht); } }
+@keyframes pop-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .install-pop, .install-pop.out { transition: opacity 0.2s; transform: none; }
+  .install-pop .app-hint img, .install-pop .menu-dots { animation: none; }
+}

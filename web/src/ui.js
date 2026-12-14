@@ -208,11 +208,13 @@
     // Bietet der Browser die Installation an, ist die App (wieder) nicht installiert.
     try { localStorage.removeItem(INSTALLED); } catch (err) { /* gesperrt */ }
     render();
+    updatePopup();
   });
   window.addEventListener('appinstalled', function () {
     installPrompt = null;
     markInstalled();
     render();
+    hidePopup();
   });
   function install() {
     if (!installPrompt) return;
@@ -235,6 +237,11 @@
         '<span>' + esc(CFG.baseUrl.replace(/^https?:\/\/|\/$/g, '')) + ' im Browser öffnen und auf den Startbildschirm legen.</span></span></a>';
     }
     if (installed()) return '';
+    return installCard();
+  }
+
+  /** Die Karte selbst: Knopf, wenn der Browser installieren kann, sonst der Weg übers Menü. */
+  function installCard() {
     var icon = '<img src="icons/icon-192.png" alt="" width="44" height="44">';
     if (installPrompt) {
       return '<button class="app-hint" type="button" data-action="install">' + icon +
@@ -244,6 +251,57 @@
     return '<div class="app-hint">' + icon +
       '<span><strong>Eis gude! als App</strong>' +
       '<span>Im Browsermenü <span class="menu-dots" aria-label="Menü">⋮</span> „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</span></span></div>';
+  }
+
+  // --- Erklär-Popup (Android) --------------------------------------------------------------
+  // Fährt nach ein paar Sekunden unten herein, verschwindet von selbst wieder (außer man fasst es an)
+  // und kommt erst nach POP_PAUSE wieder. In der installierten App und nach der Installation nie.
+  var POP_SEEN = 'hielos.installPopup.v1';
+  var POP_DELAY = 4000, POP_SHOW = 15000, POP_PAUSE = 14 * 24 * 3600 * 1000;
+  var pop = null, popTimer = null;
+  function popupDue() {
+    if (!ANDROID || CFG.mode !== 'hosted' || installed()) return false;
+    try { return Date.now() - (+localStorage.getItem(POP_SEEN) || 0) > POP_PAUSE; } catch (e) { return false; }
+  }
+  function showPopup() {
+    if (pop || !popupDue()) return;
+    // Nicht über Film, Impressum oder Datenschutz legen; später nochmal versuchen.
+    if (/^#(film|impressum|datenschutz)$/.test(location.hash)) { setTimeout(showPopup, POP_DELAY); return; }
+    try { localStorage.setItem(POP_SEEN, String(Date.now())); } catch (e) { /* gesperrt */ }
+    pop = document.createElement('div');
+    pop.className = 'install-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Eis gude! als App');
+    updatePopup();
+    document.body.appendChild(pop);
+    // Erst im nächsten Bild die Klasse setzen, damit die Einfahr-Animation läuft.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (pop) pop.classList.add('in'); }); });
+    popTimer = setTimeout(hidePopup, POP_SHOW);
+    pop.addEventListener('pointerdown', holdPopup);
+    pop.addEventListener('focusin', holdPopup);
+  }
+  function holdPopup() {
+    if (!pop || !popTimer) return;
+    clearTimeout(popTimer);
+    popTimer = null;
+    pop.classList.add('held');
+  }
+  function updatePopup() {
+    if (!pop) return;
+    pop.innerHTML = installCard() +
+      '<button class="install-pop-close" type="button" data-action="install-close" aria-label="Schließen">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>' +
+      '<span class="install-pop-timer" aria-hidden="true"></span>';
+  }
+  function hidePopup() {
+    if (!pop) return;
+    var el = pop;
+    pop = null;
+    clearTimeout(popTimer);
+    popTimer = null;
+    el.classList.remove('in');
+    el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
   }
 
   /** Hinweis auf die App: auf Android zum Installieren, sonst die iPhone-App im App Store. */
@@ -567,7 +625,8 @@
     if (sheetFromApp) { sheetFromApp = false; history.back(); } else { location.replace('#' + TABS[Math.max(st.tab, 0)]); }
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && /^#(film|impressum|datenschutz)$/.test(location.hash)) closeSheet();
+    if (e.key === 'Escape' && pop) hidePopup();
+    else if (e.key === 'Escape' && /^#(film|impressum|datenschutz)$/.test(location.hash)) closeSheet();
     else if (e.key === 'Escape' && st.pinned && wide()) unpin();
   });
 
@@ -606,6 +665,9 @@
       unpin();
     } else if (t.getAttribute('data-action') === 'install') {
       install();
+      hidePopup();
+    } else if (t.getAttribute('data-action') === 'install-close') {
+      hidePopup();
     }
   });
 
@@ -695,4 +757,5 @@
   if (CFG.mode === 'hosted' && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* ohne Offline-Hülle weiter */ });
   }
+  if (popupDue()) setTimeout(showPopup, POP_DELAY);
 })();
