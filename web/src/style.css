@@ -271,7 +271,11 @@ svg { display: block; }
 }
 .app-hint img { flex: none; width: 44px; height: 44px; border-radius: 10px; }
 .app-hint strong { display: block; font-size: 15px; line-height: 20px; color: var(--tint); }
-.app-hint:hover strong, .app-hint:focus-visible strong { text-decoration: underline; }
+a.app-hint:hover strong, a.app-hint:focus-visible strong,
+button.app-hint:hover strong, button.app-hint:focus-visible strong { text-decoration: underline; }
+button.app-hint { width: calc(100% + 12px); border: 0; font: inherit; font-size: 13px; text-align: left; }
+.screen > button.app-hint { width: 100%; }
+.app-hint .menu-dots { font-weight: 800; }
 .screen > .app-hint { margin: 20px 0 0; }
 .wide-footer .about { margin-top: 8px; }
 
