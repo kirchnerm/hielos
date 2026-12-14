@@ -185,8 +185,70 @@
     return html + '</footer>';
   }
 
-  /** Hinweis auf die iPhone-App im App Store. */
+  // --- Installieren auf Android ----------------------------------------------------------
+  // Chrome & Co. melden mit „beforeinstallprompt“, dass sie die Seite als App installieren können;
+  // das Ereignis heben wir für den Knopf auf. Ohne das Ereignis (Firefox, Ecosia, schon installiert)
+  // bleibt der Weg über das Browsermenü.
+  var ANDROID = /Android/i.test(navigator.userAgent);
+  var INSTALLED = 'hielos.installed.v1';
+  var installPrompt = null;
+  function inApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches;
+  }
+  function installed() {
+    try { return inApp() || localStorage.getItem(INSTALLED) === '1'; } catch (e) { return inApp(); }
+  }
+  function markInstalled() {
+    try { localStorage.setItem(INSTALLED, '1'); } catch (e) { /* gesperrt */ }
+  }
+  if (inApp()) markInstalled();
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    // Bietet der Browser die Installation an, ist die App (wieder) nicht installiert.
+    try { localStorage.removeItem(INSTALLED); } catch (err) { /* gesperrt */ }
+    render();
+  });
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null;
+    markInstalled();
+    render();
+  });
+  function install() {
+    if (!installPrompt) return;
+    var p = installPrompt;
+    installPrompt = null;
+    p.prompt();
+    p.userChoice.then(function (choice) {
+      // Abgelehnt: Das Ereignis ist verbraucht; bis Chrome es neu schickt, bleibt der Menü-Hinweis.
+      if (choice.outcome === 'accepted') markInstalled();
+      render();
+    }, function () { render(); });
+  }
+
+  /** Android: Eis gude! als App auf den Startbildschirm. */
+  function androidHint() {
+    if (CFG.mode === 'standalone') {
+      // Die Datei-Version lässt sich nicht installieren, die Online-Version schon.
+      return '<a class="app-hint" href="' + esc(CFG.baseUrl) + '" rel="noopener">' +
+        '<span><strong>Eis gude! als App</strong>' +
+        '<span>' + esc(CFG.baseUrl.replace(/^https?:\/\/|\/$/g, '')) + ' im Browser öffnen und auf den Startbildschirm legen.</span></span></a>';
+    }
+    if (installed()) return '';
+    var icon = '<img src="icons/icon-192.png" alt="" width="44" height="44">';
+    if (installPrompt) {
+      return '<button class="app-hint" type="button" data-action="install">' + icon +
+        '<span><strong>Eis gude! auf den Startbildschirm</strong>' +
+        '<span>Als App installieren: startet ohne Browserleiste und zeigt den Plan auch offline.</span></span></button>';
+    }
+    return '<div class="app-hint">' + icon +
+      '<span><strong>Eis gude! als App</strong>' +
+      '<span>Im Browsermenü <span class="menu-dots" aria-label="Menü">⋮</span> „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</span></span></div>';
+  }
+
+  /** Hinweis auf die App: auf Android zum Installieren, sonst die iPhone-App im App Store. */
   function appHint() {
+    if (ANDROID) return androidHint();
     if (!CFG.appStoreUrl) return '';
     var icon = CFG.mode === 'standalone' ? '' : '<img src="icons/icon-180.png" alt="" width="44" height="44">';
     return '<a class="app-hint" href="' + esc(CFG.appStoreUrl) + '" rel="noopener">' + icon +
@@ -542,6 +604,8 @@
       refresh();
     } else if (t.getAttribute('data-action') === 'now') {
       unpin();
+    } else if (t.getAttribute('data-action') === 'install') {
+      install();
     }
   });
 
