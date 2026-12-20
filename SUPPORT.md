@@ -16,12 +16,22 @@ Für diesen Tag hat die Halle noch keinen Wochenplan veröffentlicht, oder die A
 Zieh die Seite nach unten, um neu zu laden.
 
 **Die Hinweise kommen nicht.**\
-Prüfe in den iOS-Einstellungen unter *Mitteilungen › Eis gude!*, ob Mitteilungen erlaubt sind. Hinweise
-beruhen auf dem zuletzt geladenen Plan; öffne die App ab und zu, damit er aktuell bleibt.
+Prüfe, ob Mitteilungen für die App erlaubt sind:
 
-**Wie bekomme ich das Widget?**\
-Halte eine freie Stelle auf dem Homescreen gedrückt, füge über *Bearbeiten* ein Widget hinzu und suche
-nach „Eis gude!“. Es gibt eine kleine und eine mittlere Größe sowie eines für den Sperrbildschirm.
+- iPhone: *Einstellungen › Mitteilungen › Eis gude!*
+- Android: *Einstellungen › Apps › Eis gude! › Benachrichtigungen* (je nach Hersteller etwas anders benannt)
+
+Hinweise beruhen auf dem zuletzt geladenen Plan; öffne die App ab und zu, damit er aktuell bleibt.
+
+**Android: Die Hinweise kommen ein paar Minuten zu früh oder zu spät.**\
+Auf die Minute genau geht es nur mit der Erlaubnis „Wecker & Erinnerungen“. Der Tab „Hinweise“ bietet sie
+an; sonst findest du sie unter *Einstellungen › Apps › Eis gude!*. Im Stromsparmodus kann ein Hinweis
+trotzdem etwas später kommen.
+
+**Wie bekomme ich das Widget?**
+
+- iPhone: Halte eine freie Stelle auf dem Homescreen gedrückt, füge über *Bearbeiten* ein Widget hinzu und suche nach „Eis gude!“. Es gibt eine kleine und eine mittlere Größe sowie eines für den Sperrbildschirm.
+- Android: Halte eine freie Stelle auf dem Startbildschirm gedrückt, tippe auf *Widgets* und wähle bei „Eis gude!“ das Widget „Jetzt offen“. Ziehst du es breiter, zeigt es auch Cubito.
 
 ## Kontakt
 
