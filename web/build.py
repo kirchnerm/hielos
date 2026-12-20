@@ -7,7 +7,7 @@
 Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
   Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
-  datenschutz/, hilfe/   Datenschutz und Hilfe der iPhone-App (aus PRIVACY.md, SUPPORT.md), Adressen im App Store
+  datenschutz/, hilfe/   Datenschutz und Hilfe der App (aus PRIVACY.md, SUPPORT.md), Adressen im App Store und in Google Play
   fonts/, icons/, film/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
