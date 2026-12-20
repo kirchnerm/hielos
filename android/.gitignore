@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.iml
+captures/
+
+# Signierschlüssel nie einchecken
+*.jks
+*.keystore
+play-key*.json

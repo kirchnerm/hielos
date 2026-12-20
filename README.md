@@ -22,6 +22,7 @@ die Repos und die Daten-URL – sie umzubenennen würde TestFlight und App Store
 - App und Widget teilen den Plan über die App Group `group.de.kirchnerm.hielos`
 - `project.yml` – Projektdefinition für [XcodeGen](https://github.com/yonaskolb/XcodeGen);
   nach Änderungen an Dateien/Einstellungen `xcodegen generate` ausführen.
+- `android/` – dieselbe App für Android (siehe unten). **Bei Änderungen an HielosKit `android/…/kit/` nachziehen.**
 
 ## Bauen
 
@@ -69,6 +70,34 @@ Doppelklick ohne Server: Plan, Grafiken und Schrift stecken drin, mit Netz holt 
 Die Seite kennt `?jetzt=2026-12-04T16:50`, `?tab=1` und `?farbe=hell|dunkel` für Screenshots;
 der Klicktest steht in `web/tests/ui-test.html`. Icons nach einer Änderung am App-Icon neu skalieren:
 `for s in 180 192 512; do sips -z $s $s Hielos/Assets.xcassets/AppIcon.appiconset/AppIcon.png --out web/static/icons/icon-$s.png; done`
+
+## Android-App
+
+`android/` – native App (Kotlin, Jetpack Compose, ab Android 8): dieselben Tabs „Jetzt“, „Abfrage“,
+„Hinweise“, dazu ein Widget (klein wie auf dem iPhone; ab vier Spalten Breite die mittlere Form mit Cubito).
+Paketname im Play Store: `de.kirchner.eisgude` (Code-Namespace intern `de.kirchnerm.hielos`).
+
+- `app/src/main/java/de/kirchnerm/hielos/kit/` – Logik, Gegenstück zu HielosKit; die Tests in
+  `app/src/test` sind dieselben Fälle wie in HielosKit und lesen dieselbe Fixture
+- `ui/` – Oberfläche, Datei für Datei nach `Hielos/` und `Shared/`; Schrift ist Nunito wie im Web
+- `widget/` – Widget mit [Glance](https://developer.android.com/develop/ui/compose/glance)
+- `Hints.kt` – Hinweise. Android plant keine Mitteilungen im Voraus: Die App stellt einen Wecker auf den
+  nächsten Hinweis. Minutengenau nur mit der Erlaubnis „Wecker & Erinnerungen“ (ab Android 14 schaltet der
+  Nutzer sie selbst ein, der Tab „Hinweise“ bietet das an); ohne kommt ein Hinweis bis zu 5 Min. früher oder später.
+- Hintergrund-Aktualisierung über WorkManager, etwa alle 3 Stunden
+
+```sh
+cd android
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+./gradlew :app:testDebugUnitTest   # Logik-Tests
+./gradlew :app:assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:bundleRelease       # für Google Play (Upload-Schlüssel, siehe app/build.gradle.kts)
+```
+
+Cubito, Wortmarke und App-Icon nach einer Änderung in `tools/make_brand.py` auch für Android neu erzeugen:
+`android/tools/make_assets.sh`. Der Debug-Build kennt für Screenshots
+`adb shell am start -n de.kirchner.eisgude/de.kirchnerm.hielos.MainActivity --es jetzt 2026-12-04T16:50 --ei tab 1`
+und `--ez widget true` (legt das Widget auf den Startbildschirm).
 
 ## Screenshots im Simulator
 
