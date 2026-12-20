@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Eis gude!</string>
+    <string name="widget_name">Jetzt offen</string>
+    <string name="widget_description">Welche Eisflächen gerade für den öffentlichen Lauf offen sind.</string>
+</resources>
