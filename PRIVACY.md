@@ -6,7 +6,7 @@ und keine eingebundenen Dienste Dritter. Die App lädt nur den öffentlichen Eis
 ## Verantwortlich
 
 Manuel Kirchner\
-E-Mail: kirchner.m@gmail.com
+E-Mail: gude@eisgude.de
 
 ## Was die App tut
 

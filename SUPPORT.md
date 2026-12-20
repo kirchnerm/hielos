@@ -27,7 +27,7 @@ nach „Eis gude!“. Es gibt eine kleine und eine mittlere Größe sowie eines 
 
 Fehler gefunden, Frage oder Wunsch?
 
-- E-Mail: kirchner.m@gmail.com
+- E-Mail: gude@eisgude.de
 - oder als [GitHub Issue](https://github.com/kirchnerm/hielos/issues)
 
 Datenschutz: [Datenschutzerklärung](PRIVACY.md)
