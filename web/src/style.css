@@ -422,6 +422,25 @@ button.app-hint { width: calc(100% + 12px); border: 0; font: inherit; font-size:
 }
 .film-note { text-align: center; color: var(--ink-soft); }
 
+/* Beta-Aufruf (Android): drei nummerierte Schritte */
+.beta-sheet .sheet-panel { max-width: 520px; }
+.beta-intro { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+.beta-intro p { margin: 0; }
+.beta-intro .cubito { flex: none; width: 104px; height: 104px; }
+.beta-intro .cubito svg { width: 100%; height: 100%; }
+.beta-steps { list-style: none; counter-reset: step; margin: 18px 0 14px; padding: 0; display: grid; gap: 10px; }
+.beta-steps li {
+  counter-increment: step; position: relative; padding: 14px 16px 16px 60px; border-radius: 18px; background: var(--card);
+}
+.beta-steps li::before {
+  content: counter(step); position: absolute; left: 14px; top: 13px; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--flutlicht); color: #0B1D3F; font-weight: 800;
+}
+.beta-steps strong { display: block; font-size: 17px; line-height: 22px; }
+.beta-steps span { display: block; color: var(--ink-soft); }
+.beta-steps .button { margin-top: 10px; text-decoration: none; }
+.beta-ask { padding: 14px 16px; border-radius: 18px; background: var(--card); }
+
 /* --- Erklär-Popup (Android): fährt über der Tab-Leiste herein -------------------------- */
 
 .install-pop {

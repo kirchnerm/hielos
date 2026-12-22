@@ -185,11 +185,17 @@
     return html + '</footer>';
   }
 
+  var SHEETS = /^#(film|impressum|datenschutz|beta)$/;
+
   // --- Installieren auf Android ----------------------------------------------------------
   // Chrome & Co. melden mit „beforeinstallprompt“, dass sie die Seite als App installieren können;
   // das Ereignis heben wir für den Knopf auf. Ohne das Ereignis (Firefox, Ecosia, schon installiert)
   // bleibt der Weg über das Browsermenü.
-  var ANDROID = /Android/i.test(navigator.userAgent);
+  // Zum Ausprobieren: ?beta=test tut so, als wäre es Android, und zeigt den Beta-Aufruf bei jedem Laden.
+  var BETA_TEST = /[?&]beta=test(&|$)/.test(location.search);
+  var ANDROID = BETA_TEST || /Android/i.test(navigator.userAgent);
+  // Aufruf zum Android-Test in Google Play (Blatt #beta); an, solange site.json „androidBeta“ hat.
+  var BETA = ANDROID && !!CFG.androidBeta;
   var INSTALLED = 'hielos.installed.v1';
   var installPrompt = null;
   function inApp() {
@@ -214,7 +220,7 @@
     installPrompt = null;
     markInstalled();
     render();
-    hidePopup();
+    if (!BETA) hidePopup();
   });
   function install() {
     if (!installPrompt) return;
@@ -236,8 +242,16 @@
         '<span><strong>Eis gude! als App</strong>' +
         '<span>' + esc(CFG.baseUrl.replace(/^https?:\/\/|\/$/g, '')) + ' im Browser öffnen und auf den Startbildschirm legen.</span></span></a>';
     }
-    if (installed()) return '';
+    // Wer die Web-App schon installiert hat, nutzt Eis gude! am meisten: dort steht der Beta-Aufruf.
+    if (installed()) return BETA ? betaCard() : '';
     return installCard();
+  }
+
+  /** Aufruf zum Android-Test: öffnet das Blatt #beta mit den drei Schritten. */
+  function betaCard() {
+    return '<a class="app-hint beta-hint" href="#beta"><img src="icons/icon-192.png" alt="" width="44" height="44">' +
+      '<span><strong>Android-Tester gesucht!</strong>' +
+      '<span>Hilf mit, dass Eis gude! in den Play Store kommt. Bist de dabei?</span></span></a>';
   }
 
   /** Die Karte selbst: Knopf, wenn der Browser installieren kann, sonst der Weg übers Menü. */
@@ -256,22 +270,25 @@
   // --- Erklär-Popup (Android) --------------------------------------------------------------
   // Fährt nach ein paar Sekunden unten herein, verschwindet von selbst wieder (außer man fasst es an)
   // und kommt erst nach POP_PAUSE wieder. In der installierten App und nach der Installation nie.
-  var POP_SEEN = 'hielos.installPopup.v1';
-  var POP_DELAY = 4000, POP_SHOW = 15000, POP_PAUSE = 14 * 24 * 3600 * 1000;
+  // Solange der Android-Test läuft, wirbt das Popup dafür (eigener Merker, auch in der installierten App,
+  // Pause eine Woche); danach wieder fürs Installieren.
+  var POP_SEEN = BETA ? 'hielos.betaPopup.v1' : 'hielos.installPopup.v1';
+  var POP_DELAY = 4000, POP_SHOW = 15000, POP_PAUSE = (BETA ? 7 : 14) * 24 * 3600 * 1000;
   var pop = null, popTimer = null;
   function popupDue() {
-    if (!ANDROID || CFG.mode !== 'hosted' || installed()) return false;
+    if (BETA_TEST && BETA) return !pop;
+    if (!ANDROID || CFG.mode !== 'hosted' || (installed() && !BETA)) return false;
     try { return Date.now() - (+localStorage.getItem(POP_SEEN) || 0) > POP_PAUSE; } catch (e) { return false; }
   }
   function showPopup() {
     if (pop || !popupDue()) return;
     // Nicht über Film, Impressum oder Datenschutz legen; später nochmal versuchen.
-    if (/^#(film|impressum|datenschutz)$/.test(location.hash)) { setTimeout(showPopup, POP_DELAY); return; }
+    if (SHEETS.test(location.hash)) { setTimeout(showPopup, POP_DELAY); return; }
     try { localStorage.setItem(POP_SEEN, String(Date.now())); } catch (e) { /* gesperrt */ }
     pop = document.createElement('div');
     pop.className = 'install-pop';
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', 'Eis gude! als App');
+    pop.setAttribute('aria-label', BETA ? 'Android-Tester gesucht' : 'Eis gude! als App');
     updatePopup();
     document.body.appendChild(pop);
     // Erst im nächsten Bild die Klasse setzen, damit die Einfahr-Animation läuft.
@@ -288,7 +305,7 @@
   }
   function updatePopup() {
     if (!pop) return;
-    pop.innerHTML = installCard() +
+    pop.innerHTML = (BETA ? betaCard() : installCard()) +
       '<button class="install-pop-close" type="button" data-action="install-close" aria-label="Schließen">' +
       '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>' +
       '<span class="install-pop-timer" aria-hidden="true"></span>';
@@ -619,14 +636,14 @@
   }
 
   // --- Ereignisse -------------------------------------------------------------------------
-  // Film, Impressum und Datenschutz sind Blätter über der Seite (#film, #impressum, #datenschutz).
+  // Film, Impressum, Datenschutz und der Beta-Aufruf sind Blätter über der Seite (#film, #impressum, …).
   var sheetFromApp = false;
   function closeSheet() {
     if (sheetFromApp) { sheetFromApp = false; history.back(); } else { location.replace('#' + TABS[Math.max(st.tab, 0)]); }
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && pop) hidePopup();
-    else if (e.key === 'Escape' && /^#(film|impressum|datenschutz)$/.test(location.hash)) closeSheet();
+    else if (e.key === 'Escape' && SHEETS.test(location.hash)) closeSheet();
     else if (e.key === 'Escape' && st.pinned && wide()) unpin();
   });
 
@@ -634,7 +651,7 @@
     var a = e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href');
-      if (href === '#film' || href === '#impressum' || href === '#datenschutz') sheetFromApp = true;
+      if (SHEETS.test(href)) { sheetFromApp = true; if (href === '#beta') hidePopup(); }
       else if (a.hasAttribute('data-close')) { e.preventDefault(); closeSheet(); }
       return;
     }

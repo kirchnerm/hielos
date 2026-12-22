@@ -3,7 +3,10 @@
        python3 web/build.py && cp ../data/schedule.json build/web/ && cp web/tests/ui-test.html build/web/
        (cd build/web && python3 -m http.server 8765) &
        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --virtual-time-budget=8000 \
-         --dump-dom http://127.0.0.1:8765/ui-test.html | grep -E "^(OK|FEHLER)"            -->
+         --host-resolver-rules="MAP eisgude.de 127.0.0.1:9" \
+         --dump-dom http://127.0.0.1:8765/ui-test.html | grep -E "^(OK|FEHLER)"
+     Die gesperrte Adresse sorgt dafür, dass die Seite beim eingebetteten Plan (Fixture mit dem 04.12.) bleibt
+     und nicht den aktuellen Plan von eisgude.de nachlädt.                                      -->
 <html lang="de"><meta charset="utf-8">
 <iframe id="f" src="Eis-gude.html?jetzt=2026-12-04T16:50&amp;farbe=hell" style="width:402px;height:800px;border:0"></iframe>
 <pre id="out">läuft …</pre>
@@ -53,6 +56,16 @@ document.getElementById('f').onload = async function () {
     d.querySelector('#film [data-close]').click();
     await wait(400);
     check(w.getComputedStyle(d.getElementById('film')).display === 'none' && tab() === '0', 'Film geht zu');
+    w.location.hash = '#beta';
+    await wait(150);
+    var beta = d.getElementById('beta');
+    check(beta && w.getComputedStyle(beta).display === 'block', 'Beta-Aufruf geht über #beta auf');
+    check(beta && beta.querySelectorAll('.beta-steps li').length === 3 &&
+      !!beta.querySelector('a[href*="groups.google.com"]') && !!beta.querySelector('a[href*="apps/testing/de.kirchner.eisgude"]'),
+      'Beta-Aufruf: drei Schritte, Gruppe und Test verlinkt');
+    beta.querySelector('[data-close]').click();
+    await wait(400);
+    check(w.getComputedStyle(beta).display === 'none', 'Beta-Aufruf geht zu');
     w.location.hash = '#abfrage';
     await wait(150);
     check(tab() === '1', '#abfrage wählt den Tab');

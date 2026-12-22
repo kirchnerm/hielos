@@ -246,6 +246,8 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
                 svg('Wordmark', 'wordmark-dunkel.svg').replace('<svg ', '<svg class="dark" aria-hidden="true" ', 1))
     config = {'mode': mode, 'baseUrl': base, 'scheduleUrl': site['scheduleUrl'], 'appStoreUrl': site['appStoreUrl'],
               'cubito': cubito}
+    if site.get('androidBeta'):
+        config['androidBeta'] = True
     style = read(SRC, 'style.css').replace('/*FONT*/', font_url)
     scripts = read(SRC, 'hielos.js') + '\n' + read(SRC, 'ui.js')
 
@@ -264,10 +266,46 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
         'IMPRESSUM': impressum,
         'DATENSCHUTZ': datenschutz,
         'FILM': film(mode, base),
+        'BETA_SHEET': beta_sheet(site, cubito['offen']),
         'PLAN_JSON': script_json(raw),
         'CONFIG': script_json(config),
         'SCRIPTS': scripts.replace('</script', '<\\/script'),
     })
+
+
+def beta_sheet(site, cubito_svg):
+    """Blatt #beta: Aufruf zum geschlossenen Test der Android-App in Google Play. Steht nur in der Seite,
+    solange site.json einen Abschnitt „androidBeta“ hat; ohne ihn verschwinden Blatt, Karte und Popup.
+    Auch direkt verlinkbar (eisgude.de/#beta) und ohne JavaScript bedienbar."""
+    beta = site.get('androidBeta')
+    if not beta:
+        return ''
+    group, test = html.escape(beta['groupUrl']), html.escape(beta['testUrl'])
+    return """<div class="sheet beta-sheet" id="beta" role="dialog" aria-labelledby="beta-title">
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2 id="beta-title">Android-Tester gesucht</h2><a href="#" data-close>Fertig</a></div>
+    <div class="sheet-body">
+      <div class="beta-intro"><p>Eis gude! kommt als App in den Google Play Store – mit Widget und Hinweis, bevor deine
+      Fläche aufmacht. Vorher will Google aber einen Test sehen: mindestens 12 Leute, die die App
+      <strong>14 Tage</strong> lang drauf haben. Bist de dabei?</p><div class="cubito" aria-hidden="true">%s</div></div>
+      <ol class="beta-steps">
+        <li><strong>Der Gruppe beitreten</strong><span>Mit dem Google-Konto, das auf deinem Handy im Play Store
+          angemeldet ist.</span><a class="button" href="%s" rel="noopener" target="_blank">Zur Gruppe</a></li>
+        <li><strong>Tester werden</strong><span>Danach diesen Link öffnen und auf „Tester werden“ tippen. Schau vorher oben rechts, ob dasselbe
+          Google-Konto angemeldet ist wie in der Gruppe.</span>
+          <a class="button" href="%s" rel="noopener" target="_blank">Zum Test</a></li>
+        <li><strong>Installieren</strong><span>Auf derselben Seite geht’s zum Play Store. App installieren, fertig. Über die Suche im Play Store
+          findest du die App nicht, nur über diesen Link.</span></li>
+      </ol>
+      <p class="card beta-ask"><strong>Eine große Bitte:</strong> Lass die App mindestens 14 Tage drauf und tritt nicht
+      aus dem Test aus – sonst fängt Google mit dem Zählen von vorne an. Merci!</p>
+      <p class="small">Klappt der Link nicht? Dann bist du wahrscheinlich mit einem anderen Google-Konto angemeldet
+      als im Play Store, oder die Seite steckt im Browser von TikTok oder Instagram: dort über ⋮ „Im Browser öffnen“
+      wählen. Beide Links führen zu Google; dort gelten Googles Datenschutzbestimmungen.</p>
+    </div>
+  </div>
+</div>
+""" % (cubito_svg, group, test)
 
 
 def film(mode, base):
