@@ -9,5 +9,9 @@
     "postalCodeCity": "60486 Frankfurt",
     "email": "gude@eisgude.de"
   },
-  "legalAsOf": "Dezember 2026"
+  "legalAsOf": "Dezember 2026",
+  "androidBeta": {
+    "groupUrl": "https://groups.google.com/g/eisgude-beta",
+    "testUrl": "https://play.google.com/apps/testing/de.kirchner.eisgude"
+  }
 }
