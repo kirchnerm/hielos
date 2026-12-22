@@ -242,8 +242,9 @@
         '<span><strong>Eis gude! als App</strong>' +
         '<span>' + esc(CFG.baseUrl.replace(/^https?:\/\/|\/$/g, '')) + ' im Browser öffnen und auf den Startbildschirm legen.</span></span></a>';
     }
-    // Wer die Web-App schon installiert hat, nutzt Eis gude! am meisten: dort steht der Beta-Aufruf.
-    if (installed()) return BETA ? betaCard() : '';
+    // Solange Tester gesucht werden, steht hier immer der Beta-Aufruf (statt der Installationskarte).
+    if (BETA) return betaCard();
+    if (installed()) return '';
     return installCard();
   }
 
@@ -335,7 +336,8 @@
     var other = CFG.mode === 'standalone'
       ? '<a href="' + esc(CFG.baseUrl) + '" rel="noopener">Online-Version</a>'
       : '<a href="Eis-gude.html" download>Als Datei laden</a>';
-    return '<p class="legal-links"><a href="#film">Der Film</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' + other + '</p>';
+    return '<p class="legal-links"><a href="#film">Der Film</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a>' +
+      (CFG.androidBeta ? '<a href="#beta">Android-Beta</a>' : '') + other + '</p>';
   }
 
   function noSchedule() {
