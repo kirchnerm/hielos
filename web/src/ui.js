@@ -250,9 +250,12 @@
 
   /** Aufruf zum Android-Test: öffnet das Blatt #beta mit den drei Schritten. */
   function betaCard() {
-    return '<a class="app-hint beta-hint" href="#beta"><img src="icons/icon-192.png" alt="" width="44" height="44">' +
+    // Die Datei-Version hat keine Icons dabei.
+    var icon = CFG.mode === 'standalone' ? '' : '<img src="icons/icon-192.png" alt="" width="44" height="44">';
+    return '<a class="app-hint beta-hint" href="#beta">' + icon +
       '<span><strong>Android-Tester gesucht!</strong>' +
-      '<span>Hilf mit, dass Eis gude! in den Play Store kommt. Bist de dabei?</span></span></a>';
+      '<span>' + (ANDROID ? '' : 'Du hast ein Android-Handy? ') +
+      'Hilf mit, dass Eis gude! in den Play Store kommt. Bist de dabei?</span></span></a>';
   }
 
   /** Die Karte selbst: Knopf, wenn der Browser installieren kann, sonst der Weg übers Menü. */
@@ -322,12 +325,14 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
   }
 
-  /** Hinweis auf die App: auf Android zum Installieren, sonst die iPhone-App im App Store. */
+  /** Hinweis auf die App: auf Android zum Installieren, sonst die iPhone-App im App Store.
+   *  Solange Android-Tester gesucht werden, steht der Aufruf auf allen Geräten darüber. */
   function appHint() {
     if (ANDROID) return androidHint();
-    if (!CFG.appStoreUrl) return '';
+    var beta = CFG.androidBeta ? betaCard() : '';
+    if (!CFG.appStoreUrl) return beta;
     var icon = CFG.mode === 'standalone' ? '' : '<img src="icons/icon-180.png" alt="" width="44" height="44">';
-    return '<a class="app-hint" href="' + esc(CFG.appStoreUrl) + '" rel="noopener">' + icon +
+    return beta + '<a class="app-hint" href="' + esc(CFG.appStoreUrl) + '" rel="noopener">' + icon +
       '<span><strong>Eis gude! fürs iPhone</strong>' +
       '<span>Mit Widget und Erinnerung, bevor die Fläche öffnet. Kostenlos im App Store.</span></span></a>';
   }
