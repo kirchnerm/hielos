@@ -89,11 +89,54 @@ def legal(site, strict):
     email = op.get('email', '').strip()
     # Adresse als Zeichenreferenzen: lesbar für Menschen, lästiger für Adresssammler.
     email_html = ''.join('&#%d;' % ord(c) for c in email) if email else '<mark>[E-Mail fehlt]</mark>'
+    stats = site.get('stats')
+    if stats and not stats.get('hoster', '').strip():
+        msg = 'Datenschutz unvollständig: stats.hoster fehlt (web/site.json)'
+        if strict:
+            raise SystemExit(msg)
+        print('WARNUNG: ' + msg, file=sys.stderr)
     values = {'NAME': value('name', 'Name'), 'STREET': value('street', 'Straße'),
               'CITY': value('postalCodeCity', 'PLZ Ort'), 'EMAIL': email_html,
               'AS_OF': html.escape(site.get('legalAsOf', '')),
               'APP_PRIVACY': html.escape(site['baseUrl'] + 'datenschutz/')}
+    values.update(privacy_counting(stats))
     return fill(read(SRC, 'impressum.html'), values), fill(read(SRC, 'datenschutz.html'), values)
+
+
+def privacy_counting(stats):
+    """Die Stellen der Datenschutzerklärung, die davon abhängen, ob die Seite Besucher zählt (site.json „stats“)."""
+    if not stats:
+        return {'PRIVACY_SHORT': 'Die Seite setzt keine Cookies, zählt keine Besucher und bindet keine fremden Dienste ein. '
+                                 'Beim Aufruf fallen nur die technisch nötigen Daten beim Hoster an.',
+                'COUNTING': '',
+                'NO_TRACKING_TITLE': 'Keine Cookies, kein Tracking',
+                'NO_TRACKING': 'Es gibt keine Cookies, keine Reichweitenmessung, keine Werbung und keine eingebundenen '
+                               'Inhalte Dritter.'}
+    host = html.escape(stats['url'].split('//', 1)[-1].rstrip('/'))
+    hoster = html.escape(stats.get('hoster', '').strip()) or '<mark>[Hoster fehlt]</mark>'
+    return {
+        'PRIVACY_SHORT': 'Die Seite setzt keine Cookies und bindet keine fremden Dienste ein. Wie viele Leute sie '
+                         'aufrufen, zählt sie auf einem eigenen Server, ohne IP-Adressen zu speichern.',
+        'COUNTING': (
+            '<h3>Besucherzählung</h3>\n'
+            '<p>Damit der Betreiber sieht, wie viele Leute die Seite nutzen, meldet die Online-Version jeden Aufruf an '
+            '<em>%s</em>. Dort läuft GoatCounter, eine quelloffene Zählsoftware, die der Betreiber selbst auf einem '
+            'eigenen Server betreibt (gemietet bei %s). Die Daten gehen an keinen Dritten.</p>\n'
+            '<p>Übermittelt werden die aufgerufene Seite, die Seite, von der du kommst (Referrer), Browser und '
+            'Betriebssystem, die Bildschirmgröße und technisch bedingt deine IP-Adresse. Gespeichert werden nur '
+            'zusammengefasste Zahlen, etwa „40 Aufrufe mit Firefox heute“, dazu das Land, das aus der IP-Adresse '
+            'abgeleitet wird. IP-Adresse und vollständige Browser-Kennung werden nicht gespeichert. Um wiederholte '
+            'Aufrufe nicht doppelt zu zählen, merkt sich der Server bis zu 8 Stunden lang im Arbeitsspeicher eine '
+            'zufällige Kennung zu IP-Adresse und Browser; sie lässt sich nicht auf dich zurückführen. Es werden keine '
+            'Cookies gesetzt und nichts auf deinem Gerät gespeichert, und es entsteht kein Profil über dich.</p>\n'
+            '<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; das berechtigte Interesse liegt darin, zu erfahren, '
+            'ob und wie die Seite genutzt wird. Du kannst widersprechen, indem du die Zählung im Browser blockierst '
+            '(etwa mit einem Werbeblocker) oder die heruntergeladene Datei <em>Eis-gude.html</em> nutzt, die nicht '
+            'zählt.</p>' % (host, hoster)),
+        'NO_TRACKING_TITLE': 'Keine Cookies, keine Werbung',
+        'NO_TRACKING': 'Es gibt keine Cookies, keine Werbung und keine eingebundenen Inhalte Dritter; die '
+                       'Besucherzählung läuft auf dem eigenen Server (siehe oben).',
+    }
 
 
 # --- Datenschutz und Hilfe der App als eigene Seiten (aus PRIVACY.md und SUPPORT.md) ----------
@@ -270,7 +313,19 @@ def page(mode, raw, site, impressum, datenschutz, font_url):
         'PLAN_JSON': script_json(raw),
         'CONFIG': script_json(config),
         'SCRIPTS': scripts.replace('</script', '<\\/script'),
+        'STATS': stats_script(mode, site),
     })
+
+
+def stats_script(mode, site):
+    """Besucherzählung mit GoatCounter auf dem eigenen Server (web/stats/), nur in der Online-Version:
+    Eis-gude.html soll beim Öffnen keinen weiteren Server aufrufen. Ohne „stats“ in site.json zählt nichts."""
+    stats = site.get('stats')
+    if mode != 'hosted' or not stats:
+        return ''
+    url = stats['url'].rstrip('/')
+    return ('<script data-goatcounter="%s/count" async src="%s/count.js"></script>\n'
+            % (html.escape(url), html.escape(url)))
 
 
 def beta_sheet(site, cubito_svg):
