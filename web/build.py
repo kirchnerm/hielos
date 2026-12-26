@@ -8,6 +8,7 @@ Erzeugt:
   index.html            Seite für GitHub Pages (Schrift als eigene Datei, Offline-Hülle per Service Worker)
   Eis-gude.html         eine einzige Datei zum Herunterladen: Schrift, Grafiken und Plan stecken drin
   datenschutz/, hilfe/   Datenschutz und Hilfe der App (aus PRIVACY.md, SUPPORT.md), Adressen im App Store und in Google Play
+  android/              kurze Adresse eisgude.de/android, leitet auf den Beta-Aufruf #beta weiter
   fonts/, icons/, film/, og.png, manifest.webmanifest, sw.js, robots.txt, sitemap.xml
 
 schedule.json selbst schreibt die Action; dieses Skript liest es nur. Nur Python-Standardbibliothek.
@@ -328,6 +329,53 @@ def stats_script(mode, site):
             % (html.escape(url), html.escape(url)))
 
 
+def android_page(site):
+    """eisgude.de/android: kurze Adresse für Filme und Plakate (steht so im Reel ZWÖLF). Leitet sofort auf das
+    Blatt #beta weiter, ohne „androidBeta“ in site.json auf die Startseite. Online zählt GoatCounter den Aufruf als
+    /android, damit man sieht, wie viele über diese Adresse kommen; die Weiterleitung wartet höchstens kurz darauf."""
+    beta = bool(site.get('androidBeta'))
+    target = '../#beta' if beta else '../'
+    stats = site.get('stats')
+    count = ''
+    if stats:
+        url = html.escape(stats['url'].rstrip('/'))
+        count = ('<script data-goatcounter="%s/count" data-goatcounter-settings=\'{"no_onload": true}\' async '
+                 'src="%s/count.js" onload="count()" onerror="go()"></script>\n' % (url, url))
+    title = 'Android-Tester gesucht – Eis gude!' if beta else OG_TITLE
+    description = ('Eis gude! kommt in den Google Play Store. Vorher braucht Google 12 Tester, 14 Tage lang. '
+                   'Bist de dabei?' if beta else OG_DESCRIPTION)
+    return '''<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(title)s</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="%(description)s">
+<meta property="og:type" content="website">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(description)s">
+<meta property="og:url" content="%(base)sandroid">
+<meta property="og:image" content="%(base)sog.png">
+<meta http-equiv="refresh" content="3; url=%(target)s">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<style>body { margin: 0; background: #EAF6FD; color: #0B1D3F; font: 17px/1.5 system-ui, sans-serif; text-align: center; padding: 3rem 1rem; }
+a { color: #10509A; font-weight: 700; }</style>
+<script>
+var done = false;
+function go() { if (!done) { done = true; location.replace('%(target)s'); } }
+function count() { try { window.goatcounter.count({ path: '/android', title: 'Android (Weiterleitung)' }); } catch (e) {} go(); }
+setTimeout(go, %(wait)d);
+</script>
+%(count)s</head>
+<body>
+<p>Einen Moment … weiter zu <a href="%(target)s">Eis gude!</a></p>
+</body>
+</html>
+''' % {'title': html.escape(title), 'description': html.escape(description), 'base': html.escape(site['baseUrl']),
+       'target': target, 'count': count, 'wait': 1200 if stats else 0}
+
+
 def beta_sheet(site, cubito_svg):
     """Blatt #beta: Aufruf zum geschlossenen Test der Android-App in Google Play. Steht nur in der Seite,
     solange site.json einen Abschnitt „androidBeta“ hat; ohne ihn verschwinden Blatt, Karte und Popup.
@@ -441,6 +489,7 @@ def main():
 
     for source, slug in MD_PAGES.items():
         write(os.path.join(out, slug, 'index.html'), md_page(site, source, slug))
+    write(os.path.join(out, 'android', 'index.html'), android_page(site))
 
     for folder in ('fonts', 'icons', 'film'):
         shutil.copytree(os.path.join(STATIC, folder), os.path.join(out, folder), dirs_exist_ok=True)
