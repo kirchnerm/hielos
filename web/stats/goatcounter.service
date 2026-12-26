@@ -1,0 +1,25 @@
+[Unit]
+Description=GoatCounter – Besucherzählung für eisgude.de
+After=network.target
+
+[Service]
+User=goatcounter
+Group=goatcounter
+StateDirectory=goatcounter
+StateDirectoryMode=0750
+UMask=0027
+WorkingDirectory=/var/lib/goatcounter
+# Nur auf Loopback, von außen erreichbar ausschließlich über Caddy (TLS).
+# Port 8090 kollidiert nicht mit camaleon (8080–8083).
+ExecStart=/usr/local/bin/goatcounter serve -listen 127.0.0.1:8090 -tls http -automigrate -db sqlite+/var/lib/goatcounter/db.sqlite3
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/goatcounter
+
+[Install]
+WantedBy=multi-user.target

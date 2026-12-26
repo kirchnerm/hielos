@@ -1,0 +1,9 @@
+# Besucherzählung von eisgude.de (GoatCounter). STATS_HOST setzt setup.sh ein. Liegt auf dem Server unter /etc/caddy/conf.d/eisgude.caddy.
+# Das camaleon-Deploy schreibt nur Caddyfile und camaleon.caddy, diese Datei bleibt also erhalten.
+STATS_HOST {
+    # Kein Zugriffsprotokoll: Caddy soll keine IP-Adressen der Besucher auf die Platte schreiben.
+    log {
+        output discard
+    }
+    reverse_proxy 127.0.0.1:8090
+}

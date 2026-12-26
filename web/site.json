@@ -13,5 +13,9 @@
   "androidBeta": {
     "groupUrl": "https://groups.google.com/g/eisgude-beta",
     "testUrl": "https://play.google.com/apps/testing/de.kirchner.eisgude"
+  },
+  "stats": {
+    "url": "https://stats.eisgude.de/",
+    "hoster": "der Hetzner Online GmbH"
   }
 }
